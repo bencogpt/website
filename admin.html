@@ -162,6 +162,13 @@
       padding: 16px 18px;
       margin-bottom: 12px;
     }
+    .list-thumb {
+      width: 64px; height: 64px; border-radius: 12px; flex: 0 0 auto;
+      object-fit: cover; background: var(--bg);
+      display: flex; align-items: center; justify-content: center;
+      color: #C7C7CC; font-weight: 700; font-size: 18px; overflow: hidden;
+    }
+    .list-thumb img { width: 100%; height: 100%; object-fit: cover; }
     .list-item-main { min-width: 0; flex: 1; }
     .list-item-main h3 { font-size: 16px; font-weight: 600; }
     .list-item-main .meta { font-size: 13px; color: var(--text-sec); margin-top: 2px; }
@@ -402,10 +409,15 @@
             <div class="error" data-error="link"></div>
           </div>
           <div class="field">
-            <label>בעלים</label>
-            <select name="ownerId" required></select>
-            <div class="error" data-error="ownerId"></div>
+            <label>תמונת מוצר URL <span class="hint">(אופציונלי, http/https)</span></label>
+            <input type="url" name="imageUrl">
+            <div class="error" data-error="imageUrl"></div>
           </div>
+        </div>
+        <div class="field">
+          <label>בעלים</label>
+          <select name="ownerId" required></select>
+          <div class="error" data-error="ownerId"></div>
         </div>
         <div class="btn-row">
           <button type="submit" class="btn btn-primary" id="productSubmit">הוספת מוצר</button>
@@ -460,14 +472,14 @@
           footerText: '© ' + new Date().getFullYear() + ' הקטלוג שלנו. כל הזכויות שמורות.'
         },
         teamMembers: [
-          { id: m1, name: 'דנה כהן', role: 'מובילת מוצר', bio: 'אחראית על אסטרטגיית המוצר וחווית המשתמש.', imageUrl: '', linkedinUrl: '', githubUrl: '', websiteUrl: '' },
-          { id: m2, name: 'יואב לוי', role: 'מהנדס תוכנה', bio: 'בונה מערכות צד-שרת ותשתיות.', imageUrl: '', linkedinUrl: '', githubUrl: '', websiteUrl: '' },
-          { id: m3, name: 'מאיה אברהם', role: 'מעצבת', bio: 'מעצבת ממשקים נקיים ונגישים.', imageUrl: '', linkedinUrl: '', githubUrl: '', websiteUrl: '' }
+          { id: m1, name: 'דנה כהן', role: 'מובילת מוצר', bio: 'אחראית על אסטרטגיית המוצר וחווית המשתמש.', imageUrl: 'https://i.pravatar.cc/200?img=47', linkedinUrl: '', githubUrl: '', websiteUrl: '' },
+          { id: m2, name: 'יואב לוי', role: 'מהנדס תוכנה', bio: 'בונה מערכות צד-שרת ותשתיות.', imageUrl: 'https://i.pravatar.cc/200?img=12', linkedinUrl: '', githubUrl: '', websiteUrl: '' },
+          { id: m3, name: 'מאיה אברהם', role: 'מעצבת', bio: 'מעצבת ממשקים נקיים ונגישים.', imageUrl: 'https://i.pravatar.cc/200?img=32', linkedinUrl: '', githubUrl: '', websiteUrl: '' }
         ],
         products: [
-          { id: 'p-seed-1', name: 'לוח בקרה אנליטי', description: 'מערכת לניטור נתונים בזמן אמת עם תצוגות מותאמות אישית וייצוא דוחות.', link: 'https://example.com/analytics', ownerId: m1, createdAt: now, updatedAt: now },
-          { id: 'p-seed-2', name: 'מנוע התראות', description: 'שירות שליחת התראות חכמות במספר ערוצים עם תזמון מתקדם.', link: 'https://example.com/notify', ownerId: m2, createdAt: now, updatedAt: now },
-          { id: 'p-seed-3', name: 'ספריית רכיבים', description: 'מערכת עיצוב ורכיבי ממשק נגישים לשימוש חוזר בכל המוצרים.', link: 'https://example.com/ui', ownerId: m3, createdAt: now, updatedAt: now }
+          { id: 'p-seed-1', name: 'לוח בקרה אנליטי', description: 'מערכת לניטור נתונים בזמן אמת עם תצוגות מותאמות אישית וייצוא דוחות.', link: 'https://example.com/analytics', imageUrl: 'https://picsum.photos/seed/analytics/640/480', ownerId: m1, createdAt: now, updatedAt: now },
+          { id: 'p-seed-2', name: 'מנוע התראות', description: 'שירות שליחת התראות חכמות במספר ערוצים עם תזמון מתקדם.', link: 'https://example.com/notify', imageUrl: 'https://picsum.photos/seed/notify/640/480', ownerId: m2, createdAt: now, updatedAt: now },
+          { id: 'p-seed-3', name: 'ספריית רכיבים', description: 'מערכת עיצוב ורכיבי ממשק נגישים לשימוש חוזר בכל המוצרים.', link: 'https://example.com/ui', imageUrl: 'https://picsum.photos/seed/components/640/480', ownerId: m3, createdAt: now, updatedAt: now }
         ]
       };
     }
@@ -736,6 +748,7 @@
       if (values.name.length < 2 || values.name.length > 80) errors.name = 'שם חייב להכיל 2–80 תווים';
       if (values.description.length < 10 || values.description.length > 500) errors.description = 'תיאור חייב להכיל 10–500 תווים';
       if (!isValidHttpUrl(values.link)) errors.link = 'יש להזין כתובת http/https תקינה';
+      if (values.imageUrl && !isValidHttpUrl(values.imageUrl)) errors.imageUrl = 'יש להזין כתובת http/https תקינה';
       if (!values.ownerId || !appData.teamMembers.some(m => m.id === values.ownerId)) errors.ownerId = 'יש לבחור בעלים קיים';
       return errors;
     }
@@ -748,6 +761,7 @@
         name: productForm.elements.name.value.trim(),
         description: productForm.elements.description.value.trim(),
         link: productForm.elements.link.value.trim(),
+        imageUrl: productForm.elements.imageUrl.value.trim(),
         ownerId: productForm.elements.ownerId.value
       };
       const errors = validateProduct(values);
@@ -766,6 +780,7 @@
             name: values.name,
             description: values.description,
             link: values.link,
+            imageUrl: values.imageUrl,
             ownerId: values.ownerId,
             createdAt: existing.createdAt || now,
             updatedAt: now
@@ -778,6 +793,7 @@
           name: values.name,
           description: values.description,
           link: values.link,
+          imageUrl: values.imageUrl,
           ownerId: values.ownerId,
           createdAt: now,
           updatedAt: now
@@ -808,6 +824,7 @@
       productForm.elements.name.value = p.name;
       productForm.elements.description.value = p.description;
       productForm.elements.link.value = p.link;
+      productForm.elements.imageUrl.value = p.imageUrl || '';
       renderOwnerOptions();
       productForm.elements.ownerId.value = p.ownerId;
       document.getElementById('productFormTitle').textContent = 'עריכת מוצר';
@@ -840,6 +857,16 @@
         const item = document.createElement('div');
         item.className = 'list-item';
 
+        const thumb = document.createElement('div');
+        thumb.className = 'list-thumb';
+        if (isValidHttpUrl(p.imageUrl)) {
+          const img = document.createElement('img');
+          img.src = p.imageUrl; img.alt = ''; img.loading = 'lazy';
+          thumb.appendChild(img);
+        } else {
+          thumb.textContent = (p.name || '?').trim().charAt(0);
+        }
+
         const main = document.createElement('div');
         main.className = 'list-item-main';
         const h3 = document.createElement('h3');
@@ -867,6 +894,7 @@
         actions.appendChild(editBtn);
         actions.appendChild(delBtn);
 
+        item.appendChild(thumb);
         item.appendChild(main);
         item.appendChild(actions);
         list.appendChild(item);

@@ -6,35 +6,33 @@
   <title>קטלוג מוצרים</title>
   <style>
     :root {
-      --bg: #F5F5F7;
+      --bg: #FFFFFF;
+      --bg-alt: #F5F5F7;
       --surface: #FFFFFF;
       --text-h: #1D1D1F;
       --text-sec: #6E6E73;
       --blue: #0066CC;
-      --border: rgba(0, 0, 0, .1);
+      --blue-btn: #0071E3;
+      --border: rgba(0, 0, 0, .12);
       --nav-h: 44px;
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
-
     html { scroll-behavior: smooth; }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
       background: var(--bg);
       color: var(--text-h);
-      line-height: 1.5;
+      line-height: 1.47;
       -webkit-font-smoothing: antialiased;
       text-rendering: optimizeLegibility;
     }
 
     a { color: inherit; text-decoration: none; }
 
-    .container {
-      max-width: 1024px;
-      margin: 0 auto;
-      padding: 0 22px;
-    }
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 22px; }
+    .container-wide { max-width: 1320px; margin: 0 auto; padding: 0 22px; }
 
     /* ---------- Global Nav ---------- */
     .nav {
@@ -45,10 +43,10 @@
       background: rgba(251, 251, 253, .8);
       backdrop-filter: saturate(180%) blur(20px);
       -webkit-backdrop-filter: saturate(180%) blur(20px);
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid rgba(0, 0, 0, .08);
     }
     .nav-inner {
-      max-width: 1024px;
+      max-width: 1100px;
       margin: 0 auto;
       height: var(--nav-h);
       padding: 0 22px;
@@ -57,361 +55,272 @@
       justify-content: space-between;
       gap: 16px;
     }
-    .nav-logo {
-      display: flex;
-      align-items: center;
-      color: var(--text-h);
-    }
-    .nav-logo svg { width: 16px; height: 18px; display: block; }
-    .nav-links {
-      display: flex;
-      gap: 28px;
-      font-size: 12px;
-      color: var(--text-h);
-    }
-    .nav-links a { opacity: .8; transition: opacity .2s; }
+    .nav-logo { display: flex; align-items: center; color: var(--text-h); }
+    .nav-logo svg { width: 15px; height: 18px; display: block; }
+    .nav-links { display: flex; gap: 30px; font-size: 12px; color: var(--text-h); }
+    .nav-links a { opacity: .82; transition: opacity .2s; }
     .nav-links a:hover { opacity: 1; }
-    .nav-sitename { font-size: 14px; font-weight: 600; color: var(--text-h); }
+    .nav-sitename { font-size: 14px; font-weight: 600; }
+    @media (max-width: 720px) { .nav-links { display: none; } }
 
-    @media (max-width: 720px) {
-      .nav-links { display: none; }
-    }
-
-    /* ---------- Page Header ---------- */
-    .header {
-      text-align: center;
-      padding: 64px 0 28px;
-    }
-    .header h1 {
-      font-size: clamp(44px, 5vw, 56px);
+    /* ---------- Hero ---------- */
+    .hero { padding: 70px 0 26px; }
+    .hero h1 {
+      font-size: clamp(40px, 6vw, 56px);
       font-weight: 700;
-      letter-spacing: -.02em;
+      letter-spacing: -.015em;
       line-height: 1.05;
+      max-width: 900px;
     }
-    .header p {
-      font-size: clamp(19px, 2.5vw, 24px);
-      color: var(--text-sec);
-      margin-top: 8px;
-      font-weight: 400;
-    }
-    .cta-row {
+    .hero h1 .accent { color: var(--text-sec); font-weight: 700; }
+    .hero .cta-row {
       margin-top: 22px;
       display: flex;
-      gap: 18px;
-      justify-content: center;
+      gap: 26px;
       flex-wrap: wrap;
-    }
-    .cta {
-      font-size: 17px;
-      color: var(--blue);
-      display: inline-flex;
       align-items: center;
-      gap: 4px;
     }
+    .cta { font-size: 19px; color: var(--blue); display: inline-flex; align-items: center; gap: 3px; }
     .cta:hover { text-decoration: underline; }
     .cta .arrow { transition: transform .2s; }
-    .cta:hover .arrow { transform: translateX(-3px); }
+    .cta:hover .arrow { transform: translateX(-4px); }
 
-    /* ---------- Category Row ---------- */
-    .category-row {
-      margin-top: 30px;
+    /* ---------- Quicklinks (shop by specialist) ---------- */
+    .quicklinks-section { padding: 26px 0 8px; }
+    .quicklinks {
       display: flex;
-      gap: 0;
+      gap: 14px;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
-      border-bottom: 1px solid var(--border);
+      padding: 8px 2px 14px;
     }
-    .category-row::-webkit-scrollbar { display: none; }
-    .category-btn {
+    .quicklinks::-webkit-scrollbar { display: none; }
+    .quicklink {
       flex: 0 0 auto;
+      width: 96px;
       background: none;
       border: none;
-      border-bottom: 2px solid transparent;
       font: inherit;
-      font-size: 14px;
-      color: var(--text-sec);
-      padding: 12px 18px;
       cursor: pointer;
-      white-space: nowrap;
-      transition: color .2s, border-color .2s;
-    }
-    .category-btn:hover { color: var(--text-h); }
-    .category-btn.active {
-      color: var(--text-h);
-      font-weight: 600;
-      border-bottom-color: var(--text-h);
-    }
-
-    /* ---------- Search Bar ---------- */
-    .search-section { padding: 28px 0 10px; }
-    .search-wrap {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: rgba(0, 0, 0, .06);
-      border-radius: 8px;
-      padding: 10px 14px;
-    }
-    .search-wrap svg { width: 16px; height: 16px; fill: var(--text-sec); flex: 0 0 auto; }
-    .search-wrap input {
-      flex: 1;
-      border: none;
-      background: none;
-      font: inherit;
-      font-size: 16px;
-      color: var(--text-h);
-      outline: none;
-    }
-    .search-wrap input::placeholder { color: var(--text-sec); }
-
-    .active-filter {
-      margin-top: 14px;
-      display: none;
-      align-items: center;
-      gap: 8px;
-    }
-    .active-filter.show { display: flex; }
-    .filter-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--blue);
-      color: #fff;
-      font-size: 13px;
-      padding: 6px 8px 6px 12px;
-      border-radius: 980px;
-    }
-    .filter-pill button {
-      border: none;
-      background: rgba(255, 255, 255, .25);
-      color: #fff;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      cursor: pointer;
-      font-size: 12px;
-      line-height: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .result-count {
-      font-size: 14px;
-      color: var(--text-sec);
-      padding: 18px 0 12px;
-    }
-
-    /* ---------- Products Grid ---------- */
-    .products-section { padding: 8px 0 40px; }
-    .products-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1px;
-      background: var(--border);
-      border-radius: 18px;
-      overflow: hidden;
-    }
-    @media (max-width: 900px) {
-      .products-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-    @media (max-width: 580px) {
-      .products-grid { grid-template-columns: 1fr; }
-    }
-
-    .tile {
-      background: var(--surface);
-      min-height: 260px;
-      padding: 28px 26px;
-      display: flex;
-      flex-direction: column;
-      cursor: pointer;
-      transition: background .25s;
-      opacity: 0;
-      animation: fadeUp .5s ease forwards;
-    }
-    .tile:hover { background: #FAFAFA; }
-    .tile-eyebrow {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: .06em;
-      color: var(--text-sec);
-    }
-    .tile-eyebrow .dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--blue);
-      flex: 0 0 auto;
-    }
-    .tile h3 {
-      font-size: clamp(22px, 3vw, 28px);
-      font-weight: 700;
-      letter-spacing: -.01em;
-      margin-top: 14px;
-      line-height: 1.1;
-    }
-    .tile-desc {
-      font-size: 14px;
-      color: var(--text-sec);
-      margin-top: 10px;
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-    .tile-link {
-      margin-top: auto;
-      padding-top: 18px;
-      font-size: 15px;
-      color: var(--blue);
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-    }
-    .tile-link .arrow { transition: transform .2s; }
-    .tile:hover .tile-link .arrow { transform: translateX(-4px); }
-
-    .empty-state {
-      grid-column: 1 / -1;
-      background: var(--surface);
       text-align: center;
-      padding: 60px 20px;
-      color: var(--text-sec);
-      font-size: 17px;
+      padding: 6px 0;
     }
-
-    /* ---------- Sections ---------- */
-    .section { padding: 60px 0; }
-    .section-eyebrow {
-      font-size: 13px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: .08em;
-      color: var(--blue);
-      margin-bottom: 8px;
-    }
-    .section h2 {
-      font-size: clamp(32px, 4vw, 44px);
-      font-weight: 700;
-      letter-spacing: -.02em;
-      line-height: 1.1;
-    }
-    .section .lead {
-      font-size: clamp(18px, 2.5vw, 21px);
-      color: var(--text-sec);
-      margin-top: 14px;
-      max-width: 680px;
-    }
-
-    .divider { border-top: 1px solid var(--border); }
-
-    /* ---------- Team Section ---------- */
-    .team-grid {
-      margin-top: 36px;
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 20px;
-    }
-    @media (max-width: 580px) {
-      .team-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-    @media (max-width: 360px) {
-      .team-grid { grid-template-columns: 1fr; }
-    }
-
-    .member-card {
-      background: var(--surface);
-      border: 2px solid transparent;
-      border-radius: 18px;
-      padding: 24px 20px;
-      text-align: center;
-      cursor: pointer;
-      transition: border-color .2s, box-shadow .2s, transform .2s;
-    }
-    .member-card:hover { transform: translateY(-2px); }
-    .member-card.active {
-      border-color: var(--blue);
-      box-shadow: 0 8px 24px rgba(0, 102, 204, .18);
-    }
-    .avatar {
-      width: 88px;
-      height: 88px;
+    .ql-avatar {
+      width: 74px;
+      height: 74px;
       border-radius: 50%;
-      margin: 0 auto 14px;
+      margin: 0 auto 10px;
       background: #E8F0FB;
       color: var(--blue);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 30px;
+      font-size: 26px;
       font-weight: 600;
       overflow: hidden;
+      border: 2px solid transparent;
+      transition: border-color .2s, transform .2s, box-shadow .2s;
+    }
+    .ql-avatar svg { width: 30px; height: 30px; fill: var(--blue); }
+    .ql-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .quicklink:hover .ql-avatar { transform: scale(1.04); }
+    .quicklink.active .ql-avatar {
+      border-color: var(--blue);
+      box-shadow: 0 6px 18px rgba(0, 102, 204, .25);
+    }
+    .quicklink span {
+      display: block;
+      font-size: 12px;
+      color: var(--text-sec);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .quicklink.active span { color: var(--text-h); font-weight: 600; }
+
+    /* ---------- Section heads ---------- */
+    .section { padding: 40px 0; }
+    .section-eyebrow {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      color: var(--blue);
+      margin-bottom: 6px;
+    }
+    .section-title {
+      font-size: clamp(28px, 4vw, 40px);
+      font-weight: 700;
+      letter-spacing: -.015em;
+      line-height: 1.1;
+    }
+    .section .lead {
+      font-size: clamp(18px, 2.4vw, 21px);
+      color: var(--text-sec);
+      margin-top: 12px;
+      max-width: 680px;
+    }
+
+    /* ---------- Search ---------- */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin: 6px 0 22px;
+    }
+    .search-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(0, 0, 0, .05);
+      border-radius: 12px;
+      padding: 11px 16px;
+      flex: 1;
+      min-width: 240px;
+      max-width: 420px;
+    }
+    .search-wrap svg { width: 16px; height: 16px; fill: var(--text-sec); flex: 0 0 auto; }
+    .search-wrap input {
+      flex: 1; border: none; background: none; font: inherit; font-size: 16px;
+      color: var(--text-h); outline: none;
+    }
+    .search-wrap input::placeholder { color: var(--text-sec); }
+    .result-count { font-size: 15px; color: var(--text-sec); white-space: nowrap; }
+
+    .active-filter { display: none; margin-bottom: 18px; }
+    .active-filter.show { display: flex; align-items: center; gap: 8px; }
+    .filter-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--blue); color: #fff; font-size: 13px;
+      padding: 6px 8px 6px 14px; border-radius: 980px;
+    }
+    .filter-pill button {
+      border: none; background: rgba(255, 255, 255, .25); color: #fff;
+      width: 18px; height: 18px; border-radius: 50%; cursor: pointer;
+      font-size: 12px; line-height: 1; display: flex; align-items: center; justify-content: center;
+    }
+
+    /* ---------- Product cards ---------- */
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    @media (max-width: 900px) { .products-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 580px) { .products-grid { grid-template-columns: 1fr; } }
+
+    .product-card {
+      background: var(--surface);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      border: 1px solid rgba(0, 0, 0, .06);
+      transition: transform .25s ease, box-shadow .25s ease;
+      opacity: 0;
+      animation: fadeUp .5s ease forwards;
+    }
+    .product-card:hover { transform: translateY(-4px); box-shadow: 0 14px 36px rgba(0, 0, 0, .12); }
+    .product-media {
+      aspect-ratio: 4 / 3;
+      background: var(--bg-alt);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .product-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .product-media .placeholder {
+      font-size: 44px; font-weight: 700; color: #C7C7CC;
+    }
+    .product-body { padding: 22px 24px 26px; display: flex; flex-direction: column; flex: 1; }
+    .product-eyebrow {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 11px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: .05em; color: var(--text-sec);
+    }
+    .product-eyebrow .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--blue); flex: 0 0 auto; }
+    .product-body h3 {
+      font-size: 21px; font-weight: 700; letter-spacing: -.01em;
+      margin-top: 12px; line-height: 1.15;
+    }
+    .product-desc {
+      font-size: 14px; color: var(--text-sec); margin-top: 8px;
+      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .product-link {
+      margin-top: auto; padding-top: 18px; font-size: 15px; color: var(--blue);
+      display: inline-flex; align-items: center; gap: 3px;
+    }
+    .product-link .arrow { transition: transform .2s; }
+    .product-card:hover .product-link .arrow { transform: translateX(-4px); }
+
+    .empty-state {
+      grid-column: 1 / -1; background: var(--bg-alt); border-radius: 18px;
+      text-align: center; padding: 64px 20px; color: var(--text-sec); font-size: 17px;
+    }
+
+    /* ---------- About / band ---------- */
+    .band { background: var(--bg-alt); }
+
+    /* ---------- Team ---------- */
+    .team-grid {
+      margin-top: 34px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 20px;
+    }
+    @media (max-width: 580px) { .team-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 360px) { .team-grid { grid-template-columns: 1fr; } }
+
+    .member-card {
+      background: var(--surface);
+      border: 2px solid transparent;
+      border-radius: 18px;
+      padding: 26px 20px;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, .04);
+      transition: border-color .2s, box-shadow .2s, transform .2s;
+    }
+    .member-card:hover { transform: translateY(-3px); box-shadow: 0 10px 28px rgba(0, 0, 0, .1); }
+    .member-card.active { border-color: var(--blue); box-shadow: 0 8px 24px rgba(0, 102, 204, .2); }
+    .avatar {
+      width: 92px; height: 92px; border-radius: 50%; margin: 0 auto 14px;
+      background: #E8F0FB; color: var(--blue); display: flex; align-items: center;
+      justify-content: center; font-size: 32px; font-weight: 600; overflow: hidden;
     }
     .avatar img { width: 100%; height: 100%; object-fit: cover; }
     .member-card h3 { font-size: 18px; font-weight: 600; }
     .member-role { font-size: 14px; color: var(--blue); margin-top: 2px; }
     .member-bio {
-      font-size: 13px;
-      color: var(--text-sec);
-      margin-top: 10px;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
+      font-size: 13px; color: var(--text-sec); margin-top: 10px;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     }
-    .member-count {
-      font-size: 12px;
-      color: var(--text-sec);
-      margin-top: 12px;
-    }
-    .member-socials {
-      margin-top: 12px;
-      display: flex;
-      gap: 14px;
-      justify-content: center;
-    }
-    .member-socials a {
-      color: var(--text-sec);
-      font-size: 12px;
-      transition: color .2s;
-    }
+    .member-count { font-size: 12px; color: var(--text-sec); margin-top: 12px; }
+    .member-socials { margin-top: 12px; display: flex; gap: 14px; justify-content: center; }
+    .member-socials a { color: var(--text-sec); font-size: 12px; transition: color .2s; }
     .member-socials a:hover { color: var(--blue); }
 
     /* ---------- Contact ---------- */
     .contact-section { text-align: center; }
-    .contact-section .lead { margin-left: auto; margin-right: auto; }
+    .contact-section .lead { margin: 12px auto 0; }
+    .contact-section .cta-row { justify-content: center; }
 
     /* ---------- Footer ---------- */
-    .footer {
-      background: #1D1D1F;
-      color: #86868B;
-      padding: 40px 0;
-      font-size: 13px;
-      text-align: center;
-    }
+    .footer { background: #1D1D1F; color: #86868B; padding: 42px 0; font-size: 13px; text-align: center; }
 
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(16px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
-      .tile { animation: none; opacity: 1; }
+      .product-card { animation: none; opacity: 1; }
       * { transition: none !important; }
     }
-
-    :focus-visible {
-      outline: 2px solid var(--blue);
-      outline-offset: 2px;
-      border-radius: 4px;
-    }
+    :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 6px; }
   </style>
 </head>
 <body>
@@ -435,79 +344,71 @@
 
   <span id="top"></span>
 
-  <!-- Page Header -->
-  <header class="header">
+  <!-- Hero -->
+  <header class="hero">
     <div class="container">
-      <h1 id="heroHeadline"></h1>
-      <p id="heroSubheadline"></p>
+      <h1><span id="heroHeadline"></span> <span class="accent" id="heroSubheadline"></span></h1>
       <div class="cta-row">
         <a class="cta" href="#products" id="primaryCta"><span class="ctaText"></span><span class="arrow">‹</span></a>
         <a class="cta" href="#contact" id="secondaryCta"><span class="ctaText"></span><span class="arrow">‹</span></a>
       </div>
-      <div class="container" style="padding:0">
-        <div class="category-row" id="categoryRow" role="tablist" aria-label="סינון לפי חבר צוות"></div>
-      </div>
     </div>
   </header>
 
-  <!-- Search Bar -->
-  <section class="search-section">
+  <!-- Quicklinks: shop by specialist -->
+  <section class="quicklinks-section">
     <div class="container">
-      <div class="search-wrap">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11.7 10.3a6 6 0 1 0-1.4 1.4l3 3a1 1 0 0 0 1.4-1.4l-3-3zM3 7a4 4 0 1 1 8 0 4 4 0 0 1-8 0z"/></svg>
-        <input type="search" id="searchInput" placeholder="חיפוש מוצרים..." aria-label="חיפוש מוצרים" autocomplete="off">
-      </div>
-      <div class="active-filter" id="activeFilter" aria-live="polite"></div>
+      <div class="quicklinks" id="quicklinks" role="tablist" aria-label="סינון לפי חבר צוות"></div>
     </div>
   </section>
 
-  <!-- Products Grid -->
-  <section class="products-section" id="products">
+  <!-- Products -->
+  <section class="section" id="products">
     <div class="container">
-      <h2 class="section h2" id="productsTitle" style="font-size:clamp(28px,4vw,40px);font-weight:700;letter-spacing:-.02em;padding:10px 0 0"></h2>
-      <p class="result-count" id="resultCount" aria-live="polite"></p>
+      <p class="section-eyebrow">קטלוג</p>
+      <h2 class="section-title" id="productsTitle"></h2>
+      <div class="active-filter" id="activeFilter" aria-live="polite"></div>
+      <div class="toolbar">
+        <div class="search-wrap">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11.7 10.3a6 6 0 1 0-1.4 1.4l3 3a1 1 0 0 0 1.4-1.4l-3-3zM3 7a4 4 0 1 1 8 0 4 4 0 0 1-8 0z"/></svg>
+          <input type="search" id="searchInput" placeholder="חיפוש מוצרים..." aria-label="חיפוש מוצרים" autocomplete="off">
+        </div>
+        <span class="result-count" id="resultCount" aria-live="polite"></span>
+      </div>
       <div class="products-grid" id="productsGrid"></div>
     </div>
   </section>
 
-  <div class="divider"></div>
-
   <!-- About -->
-  <section class="section" id="about">
-    <div class="container">
+  <section class="band">
+    <div class="container section" id="about">
       <p class="section-eyebrow">אודות</p>
-      <h2 id="aboutTitle"></h2>
+      <h2 class="section-title" id="aboutTitle"></h2>
       <p class="lead" id="aboutDescription"></p>
     </div>
   </section>
-
-  <div class="divider"></div>
 
   <!-- Team -->
   <section class="section" id="team">
     <div class="container">
       <p class="section-eyebrow">Specialists</p>
-      <h2>הכירו את הצוות</h2>
+      <h2 class="section-title">הכירו את הצוות</h2>
       <div class="team-grid" id="teamGrid"></div>
     </div>
   </section>
 
-  <div class="divider"></div>
-
   <!-- Contact -->
-  <section class="section contact-section" id="contact">
-    <div class="container">
+  <section class="band">
+    <div class="container section contact-section" id="contact">
       <p class="section-eyebrow">צור קשר</p>
-      <h2 id="contactTitle"></h2>
+      <h2 class="section-title" id="contactTitle"></h2>
       <p class="lead" id="contactDescription"></p>
     </div>
   </section>
 
   <!-- Footer -->
   <footer class="footer">
-    <div class="container">
-      <p id="footerText"></p>
-    </div>
+    <div class="container"><p id="footerText"></p></div>
   </footer>
 
   <script>
@@ -522,26 +423,26 @@
       return {
         siteContent: {
           siteName: 'הקטלוג שלנו',
-          heroHeadline: 'מוצרים שנבנו על ידי הצוות.',
-          heroSubheadline: 'אוסף הפרויקטים והמוצרים שאנחנו גאים בהם.',
+          heroHeadline: 'הקטלוג.',
+          heroSubheadline: 'הדרך הטובה ביותר לגלות את המוצרים שהצוות שלנו בנה.',
           primaryCtaText: 'גלו את המוצרים',
           secondaryCtaText: 'דברו איתנו',
           aboutTitle: 'מי אנחנו',
-          aboutDescription: 'צוות קטן ונלהב שבונה כלים ומוצרים דיגיטליים. כל מוצר בקטלוג נוצר, נתחזק ומגובה על ידי אחד מחברי הצוות.',
+          aboutDescription: 'צוות קטן ונלהב שבונה כלים ומוצרים דיגיטליים. כל מוצר בקטלוג נוצר, מתוחזק ומגובה על ידי אחד מחברי הצוות.',
           productsTitle: 'המוצרים שלנו',
           contactTitle: 'בואו נדבר',
           contactDescription: 'יש לכם שאלה או רעיון לשיתוף פעולה? נשמח לשמוע מכם.',
           footerText: '© ' + new Date().getFullYear() + ' הקטלוג שלנו. כל הזכויות שמורות.'
         },
         teamMembers: [
-          { id: m1, name: 'דנה כהן', role: 'מובילת מוצר', bio: 'אחראית על אסטרטגיית המוצר וחווית המשתמש.', imageUrl: '', linkedinUrl: '', githubUrl: '', websiteUrl: '' },
-          { id: m2, name: 'יואב לוי', role: 'מהנדס תוכנה', bio: 'בונה מערכות צד-שרת ותשתיות.', imageUrl: '', linkedinUrl: '', githubUrl: '', websiteUrl: '' },
-          { id: m3, name: 'מאיה אברהם', role: 'מעצבת', bio: 'מעצבת ממשקים נקיים ונגישים.', imageUrl: '', linkedinUrl: '', githubUrl: '', websiteUrl: '' }
+          { id: m1, name: 'דנה כהן', role: 'מובילת מוצר', bio: 'אחראית על אסטרטגיית המוצר וחווית המשתמש.', imageUrl: 'https://i.pravatar.cc/200?img=47', linkedinUrl: '', githubUrl: '', websiteUrl: '' },
+          { id: m2, name: 'יואב לוי', role: 'מהנדס תוכנה', bio: 'בונה מערכות צד-שרת ותשתיות.', imageUrl: 'https://i.pravatar.cc/200?img=12', linkedinUrl: '', githubUrl: '', websiteUrl: '' },
+          { id: m3, name: 'מאיה אברהם', role: 'מעצבת', bio: 'מעצבת ממשקים נקיים ונגישים.', imageUrl: 'https://i.pravatar.cc/200?img=32', linkedinUrl: '', githubUrl: '', websiteUrl: '' }
         ],
         products: [
-          { id: 'p-seed-1', name: 'לוח בקרה אנליטי', description: 'מערכת לניטור נתונים בזמן אמת עם תצוגות מותאמות אישית וייצוא דוחות.', link: 'https://example.com/analytics', ownerId: m1, createdAt: now, updatedAt: now },
-          { id: 'p-seed-2', name: 'מנוע התראות', description: 'שירות שליחת התראות חכמות במספר ערוצים עם תזמון מתקדם.', link: 'https://example.com/notify', ownerId: m2, createdAt: now, updatedAt: now },
-          { id: 'p-seed-3', name: 'ספריית רכיבים', description: 'מערכת עיצוב ורכיבי ממשק נגישים לשימוש חוזר בכל המוצרים.', link: 'https://example.com/ui', ownerId: m3, createdAt: now, updatedAt: now }
+          { id: 'p-seed-1', name: 'לוח בקרה אנליטי', description: 'מערכת לניטור נתונים בזמן אמת עם תצוגות מותאמות אישית וייצוא דוחות.', link: 'https://example.com/analytics', imageUrl: 'https://picsum.photos/seed/analytics/640/480', ownerId: m1, createdAt: now, updatedAt: now },
+          { id: 'p-seed-2', name: 'מנוע התראות', description: 'שירות שליחת התראות חכמות במספר ערוצים עם תזמון מתקדם.', link: 'https://example.com/notify', imageUrl: 'https://picsum.photos/seed/notify/640/480', ownerId: m2, createdAt: now, updatedAt: now },
+          { id: 'p-seed-3', name: 'ספריית רכיבים', description: 'מערכת עיצוב ורכיבי ממשק נגישים לשימוש חוזר בכל המוצרים.', link: 'https://example.com/ui', imageUrl: 'https://picsum.photos/seed/components/640/480', ownerId: m3, createdAt: now, updatedAt: now }
         ]
       };
     }
@@ -571,21 +472,16 @@
     const appData = loadData();
 
     /* ---------- State ---------- */
-    let activeOwnerId = null;   // null = all
+    let activeOwnerId = null;
     let searchTerm = '';
 
     /* ---------- Utils ---------- */
-    function memberById(id) {
-      return appData.teamMembers.find(m => m.id === id) || null;
-    }
-    function initials(name) {
-      return name.trim().split(/\s+/).slice(0, 2).map(w => w.charAt(0)).join('');
-    }
-    function productCountFor(memberId) {
-      return appData.products.filter(p => p.ownerId === memberId).length;
-    }
+    function memberById(id) { return appData.teamMembers.find(m => m.id === id) || null; }
+    function initials(name) { return (name || '').trim().split(/\s+/).slice(0, 2).map(w => w.charAt(0)).join(''); }
+    function productCountFor(memberId) { return appData.products.filter(p => p.ownerId === memberId).length; }
+    function setText(id, value) { const el = document.getElementById(id); if (el) el.textContent = value || ''; }
 
-    /* ---------- Render site content ---------- */
+    /* ---------- Site content ---------- */
     function renderContent() {
       const c = appData.siteContent;
       document.title = c.siteName || 'קטלוג מוצרים';
@@ -601,37 +497,52 @@
       setText('contactDescription', c.contactDescription);
       setText('footerText', c.footerText);
     }
-    function setText(id, value) {
-      const el = document.getElementById(id);
-      if (el) el.textContent = value || '';
-    }
 
-    /* ---------- Category Row ---------- */
-    function renderCategories() {
-      const row = document.getElementById('categoryRow');
+    /* ---------- Quicklinks ---------- */
+    function renderQuicklinks() {
+      const row = document.getElementById('quicklinks');
       row.textContent = '';
-      const all = makeCategoryBtn('הכל', null);
-      row.appendChild(all);
-      appData.teamMembers.forEach(m => {
-        row.appendChild(makeCategoryBtn(m.name, m.id));
-      });
-      updateCategoryActive();
+      row.appendChild(makeQuicklink('הכל', null, null));
+      appData.teamMembers.forEach(m => row.appendChild(makeQuicklink(m.name, m.id, m)));
+      updateQuicklinkActive();
     }
-    function makeCategoryBtn(label, ownerId) {
+    function makeQuicklink(label, ownerId, member) {
       const btn = document.createElement('button');
-      btn.className = 'category-btn';
+      btn.className = 'quicklink';
       btn.type = 'button';
-      btn.textContent = label;
       btn.setAttribute('role', 'tab');
       btn.dataset.owner = ownerId == null ? '' : ownerId;
+
+      const avatar = document.createElement('span');
+      avatar.className = 'ql-avatar';
+      if (member && isValidHttpUrl(member.imageUrl)) {
+        const img = document.createElement('img');
+        img.src = member.imageUrl; img.alt = ''; img.loading = 'lazy';
+        avatar.appendChild(img);
+      } else if (member) {
+        avatar.textContent = initials(member.name);
+      } else {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', 'M3 3h7v7H3V3zm11 0h7v7h-7V3zM3 14h7v7H3v-7zm11 0h7v7h-7v-7z');
+        svg.appendChild(path);
+        avatar.appendChild(svg);
+      }
+
+      const span = document.createElement('span');
+      span.textContent = label;
+
+      btn.appendChild(avatar);
+      btn.appendChild(span);
       btn.addEventListener('click', () => {
         setOwnerFilter(ownerId);
         document.getElementById('products').scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
       return btn;
     }
-    function updateCategoryActive() {
-      document.querySelectorAll('.category-btn').forEach(btn => {
+    function updateQuicklinkActive() {
+      document.querySelectorAll('.quicklink').forEach(btn => {
         const isActive = (btn.dataset.owner || '') === (activeOwnerId || '');
         btn.classList.toggle('active', isActive);
         btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
@@ -642,8 +553,7 @@
     function renderActiveFilter() {
       const wrap = document.getElementById('activeFilter');
       wrap.textContent = '';
-      if (!activeOwnerId) { wrap.classList.remove('show'); return; }
-      const member = memberById(activeOwnerId);
+      const member = activeOwnerId ? memberById(activeOwnerId) : null;
       if (!member) { wrap.classList.remove('show'); return; }
       wrap.classList.add('show');
       const pill = document.createElement('span');
@@ -651,16 +561,13 @@
       const text = document.createElement('span');
       text.textContent = 'מסונן לפי: ' + member.name;
       const clear = document.createElement('button');
-      clear.type = 'button';
-      clear.setAttribute('aria-label', 'הסר סינון');
-      clear.textContent = '×';
+      clear.type = 'button'; clear.setAttribute('aria-label', 'הסר סינון'); clear.textContent = '×';
       clear.addEventListener('click', () => setOwnerFilter(null));
-      pill.appendChild(text);
-      pill.appendChild(clear);
+      pill.appendChild(text); pill.appendChild(clear);
       wrap.appendChild(pill);
     }
 
-    /* ---------- Products grid ---------- */
+    /* ---------- Products ---------- */
     function filteredProducts() {
       const term = searchTerm.trim().toLowerCase();
       return appData.products.filter(p => {
@@ -678,7 +585,6 @@
       const countEl = document.getElementById('resultCount');
       grid.textContent = '';
       const list = filteredProducts();
-
       countEl.textContent = list.length === 1 ? 'תוצאה אחת' : list.length + ' תוצאות';
 
       if (list.length === 0) {
@@ -688,65 +594,70 @@
         grid.appendChild(empty);
         return;
       }
-
-      list.forEach((p, i) => {
-        grid.appendChild(makeTile(p, i));
-      });
+      list.forEach((p, i) => grid.appendChild(makeCard(p, i)));
     }
 
-    function makeTile(product, index) {
+    function makeCard(product, index) {
       const owner = memberById(product.ownerId);
-      const tile = document.createElement('article');
-      tile.className = 'tile';
-      tile.style.animationDelay = (index * 0.05) + 's';
-      tile.tabIndex = 0;
-      tile.setAttribute('role', 'link');
+      const card = document.createElement('article');
+      card.className = 'product-card';
+      card.style.animationDelay = (index * 0.05) + 's';
+      card.tabIndex = 0;
+      card.setAttribute('role', 'link');
       const validLink = isValidHttpUrl(product.link);
-      tile.setAttribute('aria-label', product.name + (validLink ? ' — פתח קישור' : ''));
+      card.setAttribute('aria-label', product.name + (validLink ? ' — פתח קישור' : ''));
+
+      const media = document.createElement('div');
+      media.className = 'product-media';
+      if (isValidHttpUrl(product.imageUrl)) {
+        const img = document.createElement('img');
+        img.src = product.imageUrl; img.alt = product.name; img.loading = 'lazy';
+        media.appendChild(img);
+      } else {
+        const ph = document.createElement('span');
+        ph.className = 'placeholder';
+        ph.textContent = initials(product.name) || '◻';
+        media.appendChild(ph);
+      }
+
+      const body = document.createElement('div');
+      body.className = 'product-body';
 
       const eyebrow = document.createElement('div');
-      eyebrow.className = 'tile-eyebrow';
-      const dot = document.createElement('span');
-      dot.className = 'dot';
+      eyebrow.className = 'product-eyebrow';
+      const dot = document.createElement('span'); dot.className = 'dot';
       const ownerName = document.createElement('span');
       ownerName.textContent = owner ? owner.name : 'ללא בעלים';
-      eyebrow.appendChild(dot);
-      eyebrow.appendChild(ownerName);
+      eyebrow.appendChild(dot); eyebrow.appendChild(ownerName);
 
       const title = document.createElement('h3');
       title.textContent = product.name;
 
       const desc = document.createElement('p');
-      desc.className = 'tile-desc';
+      desc.className = 'product-desc';
       desc.textContent = product.description;
 
       const link = document.createElement('span');
-      link.className = 'tile-link';
-      const linkText = document.createElement('span');
-      linkText.textContent = 'למד עוד';
-      const arrow = document.createElement('span');
-      arrow.className = 'arrow';
-      arrow.textContent = ' ‹';
-      link.appendChild(linkText);
-      link.appendChild(arrow);
+      link.className = 'product-link';
+      const linkText = document.createElement('span'); linkText.textContent = 'למד עוד';
+      const arrow = document.createElement('span'); arrow.className = 'arrow'; arrow.textContent = ' ‹';
+      link.appendChild(linkText); link.appendChild(arrow);
 
-      tile.appendChild(eyebrow);
-      tile.appendChild(title);
-      tile.appendChild(desc);
-      tile.appendChild(link);
+      body.appendChild(eyebrow);
+      body.appendChild(title);
+      body.appendChild(desc);
+      body.appendChild(link);
 
-      const open = () => {
-        if (validLink) window.open(product.link, '_blank', 'noopener,noreferrer');
-      };
-      tile.addEventListener('click', open);
-      tile.addEventListener('keydown', e => {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
-      });
+      card.appendChild(media);
+      card.appendChild(body);
 
-      return tile;
+      const open = () => { if (validLink) window.open(product.link, '_blank', 'noopener,noreferrer'); };
+      card.addEventListener('click', open);
+      card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+      return card;
     }
 
-    /* ---------- Team grid ---------- */
+    /* ---------- Team ---------- */
     function renderTeam() {
       const grid = document.getElementById('teamGrid');
       grid.textContent = '';
@@ -772,34 +683,21 @@
       avatar.className = 'avatar';
       if (isValidHttpUrl(member.imageUrl)) {
         const img = document.createElement('img');
-        img.src = member.imageUrl;
-        img.alt = member.name;
-        img.loading = 'lazy';
+        img.src = member.imageUrl; img.alt = member.name; img.loading = 'lazy';
         avatar.appendChild(img);
       } else {
         avatar.textContent = initials(member.name);
       }
 
-      const name = document.createElement('h3');
-      name.textContent = member.name;
-
-      const role = document.createElement('div');
-      role.className = 'member-role';
-      role.textContent = member.role;
-
-      card.appendChild(avatar);
-      card.appendChild(name);
-      card.appendChild(role);
+      const name = document.createElement('h3'); name.textContent = member.name;
+      const role = document.createElement('div'); role.className = 'member-role'; role.textContent = member.role;
+      card.appendChild(avatar); card.appendChild(name); card.appendChild(role);
 
       if (member.bio) {
-        const bio = document.createElement('p');
-        bio.className = 'member-bio';
-        bio.textContent = member.bio;
+        const bio = document.createElement('p'); bio.className = 'member-bio'; bio.textContent = member.bio;
         card.appendChild(bio);
       }
-
-      const count = document.createElement('div');
-      count.className = 'member-count';
+      const count = document.createElement('div'); count.className = 'member-count';
       const n = productCountFor(member.id);
       count.textContent = n === 1 ? 'מוצר אחד' : n + ' מוצרים';
       card.appendChild(count);
@@ -811,14 +709,8 @@
         setOwnerFilter(activeOwnerId === member.id ? null : member.id);
         document.getElementById('products').scrollIntoView({ behavior: 'smooth', block: 'start' });
       };
-      card.addEventListener('click', e => {
-        if (e.target.closest('a')) return; // let social links work
-        toggle();
-      });
-      card.addEventListener('keydown', e => {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
-      });
-
+      card.addEventListener('click', e => { if (e.target.closest('a')) return; toggle(); });
+      card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
       return card;
     }
 
@@ -833,10 +725,8 @@
       wrap.className = 'member-socials';
       links.forEach(l => {
         const a = document.createElement('a');
-        a.href = l.url;
-        a.textContent = l.label;
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
+        a.href = l.url; a.textContent = l.label;
+        a.target = '_blank'; a.rel = 'noopener noreferrer';
         a.setAttribute('aria-label', member.name + ' — ' + l.label);
         wrap.appendChild(a);
       });
@@ -846,28 +736,23 @@
     /* ---------- Filter control ---------- */
     function setOwnerFilter(ownerId) {
       activeOwnerId = ownerId;
-      updateCategoryActive();
+      updateQuicklinkActive();
       renderActiveFilter();
       renderProducts();
-      // refresh team active states
-      document.querySelectorAll('.member-card').forEach(() => {});
       renderTeam();
     }
 
-    /* ---------- Search with debounce ---------- */
+    /* ---------- Search ---------- */
     let searchTimer = null;
     document.getElementById('searchInput').addEventListener('input', e => {
       const val = e.target.value;
       clearTimeout(searchTimer);
-      searchTimer = setTimeout(() => {
-        searchTerm = val;
-        renderProducts();
-      }, 180);
+      searchTimer = setTimeout(() => { searchTerm = val; renderProducts(); }, 180);
     });
 
     /* ---------- Init ---------- */
     renderContent();
-    renderCategories();
+    renderQuicklinks();
     renderActiveFilter();
     renderProducts();
     renderTeam();
