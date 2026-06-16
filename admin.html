@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex,nofollow">
+  <title>ניהול קטלוג — CMS</title>
+  <style>
+    :root {
+      --bg: #F5F5F7;
+      --surface: #FFFFFF;
+      --text-h: #1D1D1F;
+      --text-sec: #6E6E73;
+      --blue: #0066CC;
+      --border: rgba(0, 0, 0, .1);
+      --red: #D70015;
+      --green: #248A3D;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text-h);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container { max-width: 920px; margin: 0 auto; padding: 0 22px; }
+
+    /* Header */
+    .admin-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(251, 251, 253, .85);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    .admin-nav .container {
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .admin-nav h1 { font-size: 17px; font-weight: 600; }
+    .admin-nav .badge {
+      font-size: 11px;
+      color: var(--text-sec);
+      border: 1px solid var(--border);
+      border-radius: 980px;
+      padding: 3px 10px;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 18px 0 0;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      flex: 0 0 auto;
+      background: none;
+      border: none;
+      font: inherit;
+      font-size: 15px;
+      color: var(--text-sec);
+      padding: 10px 16px;
+      border-radius: 980px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background .2s, color .2s;
+    }
+    .tab:hover { color: var(--text-h); }
+    .tab.active { background: var(--text-h); color: #fff; }
+
+    .panel { display: none; padding: 28px 0 80px; }
+    .panel.active { display: block; }
+
+    .panel-head { margin-bottom: 20px; }
+    .panel-head h2 { font-size: 28px; font-weight: 700; letter-spacing: -.01em; }
+    .panel-head p { color: var(--text-sec); margin-top: 4px; font-size: 15px; }
+
+    /* Forms */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 18px;
+    }
+    .field { margin-bottom: 16px; }
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text-h);
+    }
+    .field .hint { font-weight: 400; color: var(--text-sec); }
+    .field input, .field textarea, .field select {
+      width: 100%;
+      font: inherit;
+      font-size: 15px;
+      color: var(--text-h);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .field input:focus, .field textarea:focus, .field select:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(0, 102, 204, .15);
+    }
+    .field textarea { resize: vertical; min-height: 88px; }
+    .field .error {
+      color: var(--red);
+      font-size: 12px;
+      margin-top: 4px;
+      display: none;
+    }
+    .field.invalid input, .field.invalid textarea, .field.invalid select { border-color: var(--red); }
+    .field.invalid .error { display: block; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+    @media (max-width: 580px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    /* Buttons */
+    .btn {
+      font: inherit;
+      font-size: 15px;
+      border: none;
+      border-radius: 980px;
+      padding: 9px 20px;
+      cursor: pointer;
+      transition: opacity .2s, background .2s;
+    }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-primary:hover { opacity: .9; }
+    .btn-secondary { background: rgba(0, 0, 0, .06); color: var(--text-h); }
+    .btn-secondary:hover { background: rgba(0, 0, 0, .1); }
+    .btn-danger { background: none; color: var(--red); }
+    .btn-danger:hover { background: rgba(215, 0, 21, .08); }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+
+    /* List items */
+    .list-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 12px;
+    }
+    .list-item-main { min-width: 0; flex: 1; }
+    .list-item-main h3 { font-size: 16px; font-weight: 600; }
+    .list-item-main .meta { font-size: 13px; color: var(--text-sec); margin-top: 2px; }
+    .list-item-main .desc {
+      font-size: 13px;
+      color: var(--text-sec);
+      margin-top: 6px;
+      overflow-wrap: anywhere;
+    }
+    .list-item-actions { display: flex; gap: 6px; flex: 0 0 auto; }
+    .list-item-actions .btn { padding: 6px 14px; font-size: 13px; }
+
+    .empty {
+      color: var(--text-sec);
+      font-size: 15px;
+      text-align: center;
+      padding: 28px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--text-h);
+      color: #fff;
+      padding: 12px 22px;
+      border-radius: 980px;
+      font-size: 14px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s, transform .25s;
+      z-index: 2000;
+      max-width: 90vw;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.error { background: var(--red); }
+    .toast.success { background: var(--green); }
+
+    /* Preview / export */
+    .json-view {
+      background: #1D1D1F;
+      color: #E8E8ED;
+      border-radius: 14px;
+      padding: 18px;
+      font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.6;
+      white-space: pre;
+      overflow: auto;
+      max-height: 460px;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .section-label {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: var(--text-sec);
+      margin: 24px 0 12px;
+    }
+    .section-label:first-child { margin-top: 0; }
+
+    :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <nav class="admin-nav">
+    <div class="container">
+      <h1>ניהול קטלוג</h1>
+      <span class="badge">CMS פנימי</span>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="content" role="tab">תוכן האתר</button>
+      <button class="tab" data-tab="team" role="tab">חברי צוות</button>
+      <button class="tab" data-tab="products" role="tab">מוצרים</button>
+      <button class="tab" data-tab="export" role="tab">תצוגה / ייצוא</button>
+    </div>
+
+    <!-- ===== Site content ===== -->
+    <section class="panel active" id="panel-content">
+      <div class="panel-head">
+        <h2>תוכן האתר</h2>
+        <p>עריכת הטקסטים המוצגים בדף הציבורי.</p>
+      </div>
+      <form class="card" id="contentForm" novalidate>
+        <div class="field">
+          <label>שם האתר</label>
+          <input type="text" name="siteName" maxlength="80">
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>כותרת ראשית (Hero)</label>
+            <input type="text" name="heroHeadline" maxlength="120">
+          </div>
+          <div class="field">
+            <label>כותרת משנה (Hero)</label>
+            <input type="text" name="heroSubheadline" maxlength="160">
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>טקסט כפתור ראשי</label>
+            <input type="text" name="primaryCtaText" maxlength="40">
+          </div>
+          <div class="field">
+            <label>טקסט כפתור משני</label>
+            <input type="text" name="secondaryCtaText" maxlength="40">
+          </div>
+        </div>
+        <div class="field">
+          <label>כותרת סקשן מוצרים</label>
+          <input type="text" name="productsTitle" maxlength="80">
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>כותרת אודות</label>
+            <input type="text" name="aboutTitle" maxlength="80">
+          </div>
+          <div class="field">
+            <label>כותרת צור קשר</label>
+            <input type="text" name="contactTitle" maxlength="80">
+          </div>
+        </div>
+        <div class="field">
+          <label>תיאור אודות</label>
+          <textarea name="aboutDescription" maxlength="600"></textarea>
+        </div>
+        <div class="field">
+          <label>תיאור צור קשר</label>
+          <textarea name="contactDescription" maxlength="600"></textarea>
+        </div>
+        <div class="field">
+          <label>טקסט Footer</label>
+          <input type="text" name="footerText" maxlength="160">
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="btn btn-primary">שמירת תוכן</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ===== Team ===== -->
+    <section class="panel" id="panel-team">
+      <div class="panel-head">
+        <h2>חברי צוות</h2>
+        <p>הוספה, עריכה ומחיקה של חברי צוות.</p>
+      </div>
+
+      <form class="card" id="memberForm" novalidate>
+        <input type="hidden" name="id">
+        <div class="section-label" id="memberFormTitle">חבר צוות חדש</div>
+        <div class="grid-2">
+          <div class="field">
+            <label>שם מלא <span class="hint">(2–80 תווים)</span></label>
+            <input type="text" name="name" required>
+            <div class="error" data-error="name"></div>
+          </div>
+          <div class="field">
+            <label>תפקיד <span class="hint">(2–80 תווים)</span></label>
+            <input type="text" name="role" required>
+            <div class="error" data-error="role"></div>
+          </div>
+        </div>
+        <div class="field">
+          <label>ביוגרפיה <span class="hint">(אופציונלי)</span></label>
+          <textarea name="bio" maxlength="500"></textarea>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>תמונת פרופיל URL <span class="hint">(http/https)</span></label>
+            <input type="url" name="imageUrl">
+            <div class="error" data-error="imageUrl"></div>
+          </div>
+          <div class="field">
+            <label>LinkedIn URL <span class="hint">(http/https)</span></label>
+            <input type="url" name="linkedinUrl">
+            <div class="error" data-error="linkedinUrl"></div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>GitHub URL <span class="hint">(http/https)</span></label>
+            <input type="url" name="githubUrl">
+            <div class="error" data-error="githubUrl"></div>
+          </div>
+          <div class="field">
+            <label>אתר אישי URL <span class="hint">(http/https)</span></label>
+            <input type="url" name="websiteUrl">
+            <div class="error" data-error="websiteUrl"></div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="btn btn-primary" id="memberSubmit">הוספת חבר צוות</button>
+          <button type="button" class="btn btn-secondary" id="memberReset" style="display:none">ביטול עריכה</button>
+        </div>
+      </form>
+
+      <div class="section-label">רשימת חברי צוות</div>
+      <div id="memberList"></div>
+    </section>
+
+    <!-- ===== Products ===== -->
+    <section class="panel" id="panel-products">
+      <div class="panel-head">
+        <h2>מוצרים</h2>
+        <p>הוספה, עריכה ומחיקה של מוצרים בקטלוג.</p>
+      </div>
+
+      <form class="card" id="productForm" novalidate>
+        <input type="hidden" name="id">
+        <div class="section-label" id="productFormTitle">מוצר חדש</div>
+        <div class="field">
+          <label>שם מוצר <span class="hint">(2–80 תווים)</span></label>
+          <input type="text" name="name" required>
+          <div class="error" data-error="name"></div>
+        </div>
+        <div class="field">
+          <label>תיאור <span class="hint">(10–500 תווים)</span></label>
+          <textarea name="description" required maxlength="500"></textarea>
+          <div class="error" data-error="description"></div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>קישור <span class="hint">(http/https)</span></label>
+            <input type="url" name="link" required>
+            <div class="error" data-error="link"></div>
+          </div>
+          <div class="field">
+            <label>בעלים</label>
+            <select name="ownerId" required></select>
+            <div class="error" data-error="ownerId"></div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="btn btn-primary" id="productSubmit">הוספת מוצר</button>
+          <button type="button" class="btn btn-secondary" id="productReset" style="display:none">ביטול עריכה</button>
+        </div>
+      </form>
+
+      <div class="section-label">רשימת מוצרים</div>
+      <div id="productList"></div>
+    </section>
+
+    <!-- ===== Export / Preview ===== -->
+    <section class="panel" id="panel-export">
+      <div class="panel-head">
+        <h2>תצוגה מקדימה / ייצוא</h2>
+        <p>ייצוא וייבוא של כל נתוני האתר בפורמט JSON.</p>
+      </div>
+      <div class="card">
+        <div class="btn-row" style="margin-bottom:18px">
+          <button type="button" class="btn btn-primary" id="exportBtn">ייצוא JSON</button>
+          <button type="button" class="btn btn-secondary" id="importBtn">ייבוא JSON</button>
+          <input type="file" id="importFile" accept="application/json,.json" style="display:none">
+        </div>
+        <div class="json-view" id="jsonView"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    'use strict';
+
+    const STORAGE_KEY = 'teamProductCatalogData';
+
+    /* ---------- Default seed data ---------- */
+    function defaultData() {
+      const now = new Date().toISOString();
+      const m1 = 'm-seed-1', m2 = 'm-seed-2', m3 = 'm-seed-3';
+      return {
+        siteContent: {
+          siteName: 'הקטלוג שלנו',
+          heroHeadline: 'מוצרים שנבנו על ידי הצוות.',
+          heroSubheadline: 'אוסף הפרויקטים והמוצרים שאנחנו גאים בהם.',
+          primaryCtaText: 'גלו את המוצרים',
+          secondaryCtaText: 'דברו איתנו',
+          aboutTitle: 'מי אנחנו',
+          aboutDescription: 'צוות קטן ונלהב שבונה כלים ומוצרים דיגיטליים. כל מוצר בקטלוג נוצר, נתחזק ומגובה על ידי אחד מחברי הצוות.',
+          productsTitle: 'המוצרים שלנו',
+          contactTitle: 'בואו נדבר',
+          contactDescription: 'יש לכם שאלה או רעיון לשיתוף פעולה? נשמח לשמוע מכם.',
+          footerText: '© ' + new Date().getFullYear() + ' הקטלוג שלנו. כל הזכויות שמורות.'
+        },
+        teamMembers: [
+          { id: m1, name: 'דנה כהן', role: 'מובילת מוצר', bio: 'אחראית על אסטרטגיית המוצר וחווית המשתמש.', imageUrl: '', linkedinUrl: '', githubUrl: '', websiteUrl: '' },
+          { id: m2, name: 'יואב לוי', role: 'מהנדס תוכנה', bio: 'בונה מערכות צד-שרת ותשתיות.', imageUrl: '', linkedinUrl: '', githubUrl: '', websiteUrl: '' },
+          { id: m3, name: 'מאיה אברהם', role: 'מעצבת', bio: 'מעצבת ממשקים נקיים ונגישים.', imageUrl: '', linkedinUrl: '', githubUrl: '', websiteUrl: '' }
+        ],
+        products: [
+          { id: 'p-seed-1', name: 'לוח בקרה אנליטי', description: 'מערכת לניטור נתונים בזמן אמת עם תצוגות מותאמות אישית וייצוא דוחות.', link: 'https://example.com/analytics', ownerId: m1, createdAt: now, updatedAt: now },
+          { id: 'p-seed-2', name: 'מנוע התראות', description: 'שירות שליחת התראות חכמות במספר ערוצים עם תזמון מתקדם.', link: 'https://example.com/notify', ownerId: m2, createdAt: now, updatedAt: now },
+          { id: 'p-seed-3', name: 'ספריית רכיבים', description: 'מערכת עיצוב ורכיבי ממשק נגישים לשימוש חוזר בכל המוצרים.', link: 'https://example.com/ui', ownerId: m3, createdAt: now, updatedAt: now }
+        ]
+      };
+    }
+
+    /* ---------- Security helpers ---------- */
+    function isValidHttpUrl(value) {
+      if (typeof value !== 'string' || !value.trim()) return false;
+      let url;
+      try { url = new URL(value); } catch (e) { return false; }
+      return url.protocol === 'http:' || url.protocol === 'https:';
+    }
+
+    function uid(prefix) {
+      return prefix + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+    }
+
+    /* ---------- Data layer ---------- */
+    function loadData() {
+      let data;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        data = raw ? JSON.parse(raw) : null;
+      } catch (e) { data = null; }
+      if (!validStructure(data)) data = defaultData();
+      data.siteContent = data.siteContent || {};
+      data.teamMembers = Array.isArray(data.teamMembers) ? data.teamMembers : [];
+      data.products = Array.isArray(data.products) ? data.products : [];
+      return data;
+    }
+
+    function validStructure(d) {
+      return d && typeof d === 'object'
+        && typeof d.siteContent === 'object' && d.siteContent !== null
+        && Array.isArray(d.teamMembers)
+        && Array.isArray(d.products);
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      refreshJsonView();
+    }
+
+    let appData = loadData();
+
+    /* ---------- Toast ---------- */
+    let toastTimer = null;
+    function toast(msg, type) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = 'toast show' + (type ? ' ' + type : '');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.className = 'toast'; }, 3000);
+    }
+
+    /* ---------- Tabs ---------- */
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+      });
+    });
+
+    /* ---------- Validation helpers ---------- */
+    function setFieldError(form, name, message) {
+      const field = form.querySelector('[name="' + name + '"]').closest('.field');
+      const errEl = form.querySelector('[data-error="' + name + '"]');
+      if (message) {
+        field.classList.add('invalid');
+        if (errEl) errEl.textContent = message;
+      } else {
+        field.classList.remove('invalid');
+        if (errEl) errEl.textContent = '';
+      }
+    }
+    function clearErrors(form) {
+      form.querySelectorAll('.field.invalid').forEach(f => f.classList.remove('invalid'));
+      form.querySelectorAll('.error').forEach(e => e.textContent = '');
+    }
+
+    /* ===================== Site content ===================== */
+    const contentForm = document.getElementById('contentForm');
+    function fillContentForm() {
+      const c = appData.siteContent;
+      Object.keys(c).forEach(key => {
+        const input = contentForm.elements[key];
+        if (input) input.value = c[key] || '';
+      });
+    }
+    contentForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const fields = ['siteName', 'heroHeadline', 'heroSubheadline', 'primaryCtaText',
+        'secondaryCtaText', 'aboutTitle', 'aboutDescription', 'productsTitle',
+        'contactTitle', 'contactDescription', 'footerText'];
+      fields.forEach(f => {
+        if (contentForm.elements[f]) appData.siteContent[f] = contentForm.elements[f].value.trim();
+      });
+      saveData();
+      toast('תוכן האתר נשמר בהצלחה', 'success');
+    });
+
+    /* ===================== Team members ===================== */
+    const memberForm = document.getElementById('memberForm');
+
+    function validateMember(values) {
+      const errors = {};
+      if (values.name.length < 2 || values.name.length > 80) errors.name = 'שם חייב להכיל 2–80 תווים';
+      if (values.role.length < 2 || values.role.length > 80) errors.role = 'תפקיד חייב להכיל 2–80 תווים';
+      ['imageUrl', 'linkedinUrl', 'githubUrl', 'websiteUrl'].forEach(k => {
+        if (values[k] && !isValidHttpUrl(values[k])) errors[k] = 'יש להזין כתובת http/https תקינה';
+      });
+      return errors;
+    }
+
+    memberForm.addEventListener('submit', e => {
+      e.preventDefault();
+      clearErrors(memberForm);
+      const values = {
+        id: memberForm.elements.id.value,
+        name: memberForm.elements.name.value.trim(),
+        role: memberForm.elements.role.value.trim(),
+        bio: memberForm.elements.bio.value.trim(),
+        imageUrl: memberForm.elements.imageUrl.value.trim(),
+        linkedinUrl: memberForm.elements.linkedinUrl.value.trim(),
+        githubUrl: memberForm.elements.githubUrl.value.trim(),
+        websiteUrl: memberForm.elements.websiteUrl.value.trim()
+      };
+      const errors = validateMember(values);
+      if (Object.keys(errors).length) {
+        Object.keys(errors).forEach(k => setFieldError(memberForm, k, errors[k]));
+        toast('יש לתקן את השדות המסומנים', 'error');
+        return;
+      }
+      if (values.id) {
+        const idx = appData.teamMembers.findIndex(m => m.id === values.id);
+        if (idx !== -1) appData.teamMembers[idx] = values;
+        toast('חבר הצוות עודכן', 'success');
+      } else {
+        values.id = uid('m');
+        appData.teamMembers.push(values);
+        toast('חבר הצוות נוסף', 'success');
+      }
+      saveData();
+      resetMemberForm();
+      renderMembers();
+      renderOwnerOptions();
+    });
+
+    document.getElementById('memberReset').addEventListener('click', resetMemberForm);
+
+    function resetMemberForm() {
+      memberForm.reset();
+      memberForm.elements.id.value = '';
+      clearErrors(memberForm);
+      document.getElementById('memberFormTitle').textContent = 'חבר צוות חדש';
+      document.getElementById('memberSubmit').textContent = 'הוספת חבר צוות';
+      document.getElementById('memberReset').style.display = 'none';
+    }
+
+    function editMember(id) {
+      const m = appData.teamMembers.find(x => x.id === id);
+      if (!m) return;
+      memberForm.elements.id.value = m.id;
+      memberForm.elements.name.value = m.name;
+      memberForm.elements.role.value = m.role;
+      memberForm.elements.bio.value = m.bio || '';
+      memberForm.elements.imageUrl.value = m.imageUrl || '';
+      memberForm.elements.linkedinUrl.value = m.linkedinUrl || '';
+      memberForm.elements.githubUrl.value = m.githubUrl || '';
+      memberForm.elements.websiteUrl.value = m.websiteUrl || '';
+      document.getElementById('memberFormTitle').textContent = 'עריכת חבר צוות';
+      document.getElementById('memberSubmit').textContent = 'שמירת שינויים';
+      document.getElementById('memberReset').style.display = '';
+      document.getElementById('panel-team').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function deleteMember(id) {
+      const linked = appData.products.filter(p => p.ownerId === id);
+      if (linked.length > 0) {
+        toast('לא ניתן למחוק: ' + linked.length + ' מוצרים משויכים לחבר זה', 'error');
+        return;
+      }
+      if (!confirm('למחוק את חבר הצוות?')) return;
+      appData.teamMembers = appData.teamMembers.filter(m => m.id !== id);
+      saveData();
+      renderMembers();
+      renderOwnerOptions();
+      toast('חבר הצוות נמחק', 'success');
+    }
+
+    function renderMembers() {
+      const list = document.getElementById('memberList');
+      list.textContent = '';
+      if (appData.teamMembers.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty';
+        empty.textContent = 'אין עדיין חברי צוות.';
+        list.appendChild(empty);
+        return;
+      }
+      appData.teamMembers.forEach(m => {
+        const item = document.createElement('div');
+        item.className = 'list-item';
+
+        const main = document.createElement('div');
+        main.className = 'list-item-main';
+        const h3 = document.createElement('h3');
+        h3.textContent = m.name;
+        const meta = document.createElement('div');
+        meta.className = 'meta';
+        const count = appData.products.filter(p => p.ownerId === m.id).length;
+        meta.textContent = m.role + ' · ' + count + ' מוצרים';
+        main.appendChild(h3);
+        main.appendChild(meta);
+        if (m.bio) {
+          const bio = document.createElement('div');
+          bio.className = 'desc';
+          bio.textContent = m.bio;
+          main.appendChild(bio);
+        }
+
+        const actions = document.createElement('div');
+        actions.className = 'list-item-actions';
+        const editBtn = document.createElement('button');
+        editBtn.className = 'btn btn-secondary';
+        editBtn.textContent = 'עריכה';
+        editBtn.addEventListener('click', () => editMember(m.id));
+        const delBtn = document.createElement('button');
+        delBtn.className = 'btn btn-danger';
+        delBtn.textContent = 'מחיקה';
+        delBtn.addEventListener('click', () => deleteMember(m.id));
+        actions.appendChild(editBtn);
+        actions.appendChild(delBtn);
+
+        item.appendChild(main);
+        item.appendChild(actions);
+        list.appendChild(item);
+      });
+    }
+
+    /* ===================== Products ===================== */
+    const productForm = document.getElementById('productForm');
+
+    function renderOwnerOptions() {
+      const select = productForm.elements.ownerId;
+      const current = select.value;
+      select.textContent = '';
+      const placeholder = document.createElement('option');
+      placeholder.value = '';
+      placeholder.textContent = appData.teamMembers.length ? 'בחר בעלים…' : 'הוסף חבר צוות תחילה';
+      placeholder.disabled = true;
+      placeholder.selected = true;
+      select.appendChild(placeholder);
+      appData.teamMembers.forEach(m => {
+        const opt = document.createElement('option');
+        opt.value = m.id;
+        opt.textContent = m.name;
+        select.appendChild(opt);
+      });
+      if (current && appData.teamMembers.some(m => m.id === current)) select.value = current;
+    }
+
+    function validateProduct(values) {
+      const errors = {};
+      if (values.name.length < 2 || values.name.length > 80) errors.name = 'שם חייב להכיל 2–80 תווים';
+      if (values.description.length < 10 || values.description.length > 500) errors.description = 'תיאור חייב להכיל 10–500 תווים';
+      if (!isValidHttpUrl(values.link)) errors.link = 'יש להזין כתובת http/https תקינה';
+      if (!values.ownerId || !appData.teamMembers.some(m => m.id === values.ownerId)) errors.ownerId = 'יש לבחור בעלים קיים';
+      return errors;
+    }
+
+    productForm.addEventListener('submit', e => {
+      e.preventDefault();
+      clearErrors(productForm);
+      const values = {
+        id: productForm.elements.id.value,
+        name: productForm.elements.name.value.trim(),
+        description: productForm.elements.description.value.trim(),
+        link: productForm.elements.link.value.trim(),
+        ownerId: productForm.elements.ownerId.value
+      };
+      const errors = validateProduct(values);
+      if (Object.keys(errors).length) {
+        Object.keys(errors).forEach(k => setFieldError(productForm, k, errors[k]));
+        toast('יש לתקן את השדות המסומנים', 'error');
+        return;
+      }
+      const now = new Date().toISOString();
+      if (values.id) {
+        const idx = appData.products.findIndex(p => p.id === values.id);
+        if (idx !== -1) {
+          const existing = appData.products[idx];
+          appData.products[idx] = {
+            id: existing.id,
+            name: values.name,
+            description: values.description,
+            link: values.link,
+            ownerId: values.ownerId,
+            createdAt: existing.createdAt || now,
+            updatedAt: now
+          };
+        }
+        toast('המוצר עודכן', 'success');
+      } else {
+        appData.products.push({
+          id: uid('p'),
+          name: values.name,
+          description: values.description,
+          link: values.link,
+          ownerId: values.ownerId,
+          createdAt: now,
+          updatedAt: now
+        });
+        toast('המוצר נוסף', 'success');
+      }
+      saveData();
+      resetProductForm();
+      renderProducts();
+    });
+
+    document.getElementById('productReset').addEventListener('click', resetProductForm);
+
+    function resetProductForm() {
+      productForm.reset();
+      productForm.elements.id.value = '';
+      clearErrors(productForm);
+      renderOwnerOptions();
+      document.getElementById('productFormTitle').textContent = 'מוצר חדש';
+      document.getElementById('productSubmit').textContent = 'הוספת מוצר';
+      document.getElementById('productReset').style.display = 'none';
+    }
+
+    function editProduct(id) {
+      const p = appData.products.find(x => x.id === id);
+      if (!p) return;
+      productForm.elements.id.value = p.id;
+      productForm.elements.name.value = p.name;
+      productForm.elements.description.value = p.description;
+      productForm.elements.link.value = p.link;
+      renderOwnerOptions();
+      productForm.elements.ownerId.value = p.ownerId;
+      document.getElementById('productFormTitle').textContent = 'עריכת מוצר';
+      document.getElementById('productSubmit').textContent = 'שמירת שינויים';
+      document.getElementById('productReset').style.display = '';
+      document.getElementById('panel-products').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function deleteProduct(id) {
+      if (!confirm('למחוק את המוצר?')) return;
+      appData.products = appData.products.filter(p => p.id !== id);
+      saveData();
+      renderProducts();
+      renderMembers();
+      toast('המוצר נמחק', 'success');
+    }
+
+    function renderProducts() {
+      const list = document.getElementById('productList');
+      list.textContent = '';
+      if (appData.products.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty';
+        empty.textContent = 'אין עדיין מוצרים.';
+        list.appendChild(empty);
+        return;
+      }
+      appData.products.forEach(p => {
+        const owner = appData.teamMembers.find(m => m.id === p.ownerId);
+        const item = document.createElement('div');
+        item.className = 'list-item';
+
+        const main = document.createElement('div');
+        main.className = 'list-item-main';
+        const h3 = document.createElement('h3');
+        h3.textContent = p.name;
+        const meta = document.createElement('div');
+        meta.className = 'meta';
+        meta.textContent = 'בעלים: ' + (owner ? owner.name : 'לא ידוע') + ' · עודכן: ' + formatDate(p.updatedAt);
+        const desc = document.createElement('div');
+        desc.className = 'desc';
+        desc.textContent = p.description;
+        main.appendChild(h3);
+        main.appendChild(meta);
+        main.appendChild(desc);
+
+        const actions = document.createElement('div');
+        actions.className = 'list-item-actions';
+        const editBtn = document.createElement('button');
+        editBtn.className = 'btn btn-secondary';
+        editBtn.textContent = 'עריכה';
+        editBtn.addEventListener('click', () => editProduct(p.id));
+        const delBtn = document.createElement('button');
+        delBtn.className = 'btn btn-danger';
+        delBtn.textContent = 'מחיקה';
+        delBtn.addEventListener('click', () => deleteProduct(p.id));
+        actions.appendChild(editBtn);
+        actions.appendChild(delBtn);
+
+        item.appendChild(main);
+        item.appendChild(actions);
+        list.appendChild(item);
+      });
+    }
+
+    function formatDate(iso) {
+      if (!iso) return '—';
+      const d = new Date(iso);
+      if (isNaN(d)) return '—';
+      return d.toLocaleDateString('he-IL') + ' ' + d.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    /* ===================== Export / Import / Preview ===================== */
+    function refreshJsonView() {
+      document.getElementById('jsonView').textContent = JSON.stringify(appData, null, 2);
+    }
+
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'team-product-catalog.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      toast('הקובץ יוצא בהצלחה', 'success');
+    });
+
+    document.getElementById('importBtn').addEventListener('click', () => {
+      document.getElementById('importFile').click();
+    });
+
+    document.getElementById('importFile').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        let parsed;
+        try {
+          parsed = JSON.parse(ev.target.result);
+        } catch (err) {
+          toast('קובץ JSON לא תקין', 'error');
+          e.target.value = '';
+          return;
+        }
+        if (!validStructure(parsed)) {
+          toast('מבנה הנתונים אינו תקין', 'error');
+          e.target.value = '';
+          return;
+        }
+        appData = {
+          siteContent: parsed.siteContent || {},
+          teamMembers: Array.isArray(parsed.teamMembers) ? parsed.teamMembers : [],
+          products: Array.isArray(parsed.products) ? parsed.products : []
+        };
+        saveData();
+        fillContentForm();
+        renderMembers();
+        renderOwnerOptions();
+        renderProducts();
+        toast('הנתונים יובאו בהצלחה', 'success');
+        e.target.value = '';
+      };
+      reader.readAsText(file);
+    });
+
+    /* ---------- Init ---------- */
+    fillContentForm();
+    renderMembers();
+    renderOwnerOptions();
+    renderProducts();
+    refreshJsonView();
+  </script>
+</body>
+</html>

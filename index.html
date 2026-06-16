@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>קטלוג מוצרים</title>
+  <style>
+    :root {
+      --bg: #F5F5F7;
+      --surface: #FFFFFF;
+      --text-h: #1D1D1F;
+      --text-sec: #6E6E73;
+      --blue: #0066CC;
+      --border: rgba(0, 0, 0, .1);
+      --nav-h: 44px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text-h);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      max-width: 1024px;
+      margin: 0 auto;
+      padding: 0 22px;
+    }
+
+    /* ---------- Global Nav ---------- */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      height: var(--nav-h);
+      background: rgba(251, 251, 253, .8);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1024px;
+      margin: 0 auto;
+      height: var(--nav-h);
+      padding: 0 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      color: var(--text-h);
+    }
+    .nav-logo svg { width: 16px; height: 18px; display: block; }
+    .nav-links {
+      display: flex;
+      gap: 28px;
+      font-size: 12px;
+      color: var(--text-h);
+    }
+    .nav-links a { opacity: .8; transition: opacity .2s; }
+    .nav-links a:hover { opacity: 1; }
+    .nav-sitename { font-size: 14px; font-weight: 600; color: var(--text-h); }
+
+    @media (max-width: 720px) {
+      .nav-links { display: none; }
+    }
+
+    /* ---------- Page Header ---------- */
+    .header {
+      text-align: center;
+      padding: 64px 0 28px;
+    }
+    .header h1 {
+      font-size: clamp(44px, 5vw, 56px);
+      font-weight: 700;
+      letter-spacing: -.02em;
+      line-height: 1.05;
+    }
+    .header p {
+      font-size: clamp(19px, 2.5vw, 24px);
+      color: var(--text-sec);
+      margin-top: 8px;
+      font-weight: 400;
+    }
+    .cta-row {
+      margin-top: 22px;
+      display: flex;
+      gap: 18px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .cta {
+      font-size: 17px;
+      color: var(--blue);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .cta:hover { text-decoration: underline; }
+    .cta .arrow { transition: transform .2s; }
+    .cta:hover .arrow { transform: translateX(-3px); }
+
+    /* ---------- Category Row ---------- */
+    .category-row {
+      margin-top: 30px;
+      display: flex;
+      gap: 0;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      border-bottom: 1px solid var(--border);
+    }
+    .category-row::-webkit-scrollbar { display: none; }
+    .category-btn {
+      flex: 0 0 auto;
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      font: inherit;
+      font-size: 14px;
+      color: var(--text-sec);
+      padding: 12px 18px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color .2s, border-color .2s;
+    }
+    .category-btn:hover { color: var(--text-h); }
+    .category-btn.active {
+      color: var(--text-h);
+      font-weight: 600;
+      border-bottom-color: var(--text-h);
+    }
+
+    /* ---------- Search Bar ---------- */
+    .search-section { padding: 28px 0 10px; }
+    .search-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(0, 0, 0, .06);
+      border-radius: 8px;
+      padding: 10px 14px;
+    }
+    .search-wrap svg { width: 16px; height: 16px; fill: var(--text-sec); flex: 0 0 auto; }
+    .search-wrap input {
+      flex: 1;
+      border: none;
+      background: none;
+      font: inherit;
+      font-size: 16px;
+      color: var(--text-h);
+      outline: none;
+    }
+    .search-wrap input::placeholder { color: var(--text-sec); }
+
+    .active-filter {
+      margin-top: 14px;
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+    .active-filter.show { display: flex; }
+    .filter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 13px;
+      padding: 6px 8px 6px 12px;
+      border-radius: 980px;
+    }
+    .filter-pill button {
+      border: none;
+      background: rgba(255, 255, 255, .25);
+      color: #fff;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 12px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .result-count {
+      font-size: 14px;
+      color: var(--text-sec);
+      padding: 18px 0 12px;
+    }
+
+    /* ---------- Products Grid ---------- */
+    .products-section { padding: 8px 0 40px; }
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+    @media (max-width: 900px) {
+      .products-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 580px) {
+      .products-grid { grid-template-columns: 1fr; }
+    }
+
+    .tile {
+      background: var(--surface);
+      min-height: 260px;
+      padding: 28px 26px;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: background .25s;
+      opacity: 0;
+      animation: fadeUp .5s ease forwards;
+    }
+    .tile:hover { background: #FAFAFA; }
+    .tile-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--text-sec);
+    }
+    .tile-eyebrow .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--blue);
+      flex: 0 0 auto;
+    }
+    .tile h3 {
+      font-size: clamp(22px, 3vw, 28px);
+      font-weight: 700;
+      letter-spacing: -.01em;
+      margin-top: 14px;
+      line-height: 1.1;
+    }
+    .tile-desc {
+      font-size: 14px;
+      color: var(--text-sec);
+      margin-top: 10px;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .tile-link {
+      margin-top: auto;
+      padding-top: 18px;
+      font-size: 15px;
+      color: var(--blue);
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .tile-link .arrow { transition: transform .2s; }
+    .tile:hover .tile-link .arrow { transform: translateX(-4px); }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      background: var(--surface);
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-sec);
+      font-size: 17px;
+    }
+
+    /* ---------- Sections ---------- */
+    .section { padding: 60px 0; }
+    .section-eyebrow {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--blue);
+      margin-bottom: 8px;
+    }
+    .section h2 {
+      font-size: clamp(32px, 4vw, 44px);
+      font-weight: 700;
+      letter-spacing: -.02em;
+      line-height: 1.1;
+    }
+    .section .lead {
+      font-size: clamp(18px, 2.5vw, 21px);
+      color: var(--text-sec);
+      margin-top: 14px;
+      max-width: 680px;
+    }
+
+    .divider { border-top: 1px solid var(--border); }
+
+    /* ---------- Team Section ---------- */
+    .team-grid {
+      margin-top: 36px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 20px;
+    }
+    @media (max-width: 580px) {
+      .team-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 360px) {
+      .team-grid { grid-template-columns: 1fr; }
+    }
+
+    .member-card {
+      background: var(--surface);
+      border: 2px solid transparent;
+      border-radius: 18px;
+      padding: 24px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color .2s, box-shadow .2s, transform .2s;
+    }
+    .member-card:hover { transform: translateY(-2px); }
+    .member-card.active {
+      border-color: var(--blue);
+      box-shadow: 0 8px 24px rgba(0, 102, 204, .18);
+    }
+    .avatar {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      margin: 0 auto 14px;
+      background: #E8F0FB;
+      color: var(--blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      font-weight: 600;
+      overflow: hidden;
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .member-card h3 { font-size: 18px; font-weight: 600; }
+    .member-role { font-size: 14px; color: var(--blue); margin-top: 2px; }
+    .member-bio {
+      font-size: 13px;
+      color: var(--text-sec);
+      margin-top: 10px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .member-count {
+      font-size: 12px;
+      color: var(--text-sec);
+      margin-top: 12px;
+    }
+    .member-socials {
+      margin-top: 12px;
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+    }
+    .member-socials a {
+      color: var(--text-sec);
+      font-size: 12px;
+      transition: color .2s;
+    }
+    .member-socials a:hover { color: var(--blue); }
+
+    /* ---------- Contact ---------- */
+    .contact-section { text-align: center; }
+    .contact-section .lead { margin-left: auto; margin-right: auto; }
+
+    /* ---------- Footer ---------- */
+    .footer {
+      background: #1D1D1F;
+      color: #86868B;
+      padding: 40px 0;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .tile { animation: none; opacity: 1; }
+      * { transition: none !important; }
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Global Nav -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="nav-logo" href="#top" aria-label="בית">
+        <svg viewBox="0 0 14 17" aria-hidden="true">
+          <path fill="currentColor" d="M11.6 9.02c-.02-1.8 1.47-2.66 1.54-2.7-.84-1.23-2.15-1.4-2.62-1.42-1.12-.11-2.18.66-2.74.66-.56 0-1.44-.64-2.36-.62-1.22.02-2.34.71-2.97 1.8-1.26 2.19-.32 5.43.91 7.2.6.87 1.32 1.85 2.26 1.81.9-.04 1.25-.59 2.34-.59 1.09 0 1.4.59 2.36.57.97-.02 1.59-.89 2.19-1.76.69-1.01.97-1.98.99-2.03-.02-.01-1.9-.73-1.92-2.9zM9.84 3.72c.5-.6.83-1.45.74-2.29-.72.03-1.58.48-2.09 1.08-.46.53-.86 1.38-.75 2.2.8.06 1.61-.4 2.1-.99z"/>
+        </svg>
+      </a>
+      <div class="nav-links">
+        <a href="#products">מוצרים</a>
+        <a href="#about">אודות</a>
+        <a href="#team">הצוות</a>
+        <a href="#contact">צור קשר</a>
+      </div>
+      <span class="nav-sitename" id="navSiteName"></span>
+    </div>
+  </nav>
+
+  <span id="top"></span>
+
+  <!-- Page Header -->
+  <header class="header">
+    <div class="container">
+      <h1 id="heroHeadline"></h1>
+      <p id="heroSubheadline"></p>
+      <div class="cta-row">
+        <a class="cta" href="#products" id="primaryCta"><span class="ctaText"></span><span class="arrow">‹</span></a>
+        <a class="cta" href="#contact" id="secondaryCta"><span class="ctaText"></span><span class="arrow">‹</span></a>
+      </div>
+      <div class="container" style="padding:0">
+        <div class="category-row" id="categoryRow" role="tablist" aria-label="סינון לפי חבר צוות"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Search Bar -->
+  <section class="search-section">
+    <div class="container">
+      <div class="search-wrap">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11.7 10.3a6 6 0 1 0-1.4 1.4l3 3a1 1 0 0 0 1.4-1.4l-3-3zM3 7a4 4 0 1 1 8 0 4 4 0 0 1-8 0z"/></svg>
+        <input type="search" id="searchInput" placeholder="חיפוש מוצרים..." aria-label="חיפוש מוצרים" autocomplete="off">
+      </div>
+      <div class="active-filter" id="activeFilter" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- Products Grid -->
+  <section class="products-section" id="products">
+    <div class="container">
+      <h2 class="section h2" id="productsTitle" style="font-size:clamp(28px,4vw,40px);font-weight:700;letter-spacing:-.02em;padding:10px 0 0"></h2>
+      <p class="result-count" id="resultCount" aria-live="polite"></p>
+      <div class="products-grid" id="productsGrid"></div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- About -->
+  <section class="section" id="about">
+    <div class="container">
+      <p class="section-eyebrow">אודות</p>
+      <h2 id="aboutTitle"></h2>
+      <p class="lead" id="aboutDescription"></p>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- Team -->
+  <section class="section" id="team">
+    <div class="container">
+      <p class="section-eyebrow">Specialists</p>
+      <h2>הכירו את הצוות</h2>
+      <div class="team-grid" id="teamGrid"></div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- Contact -->
+  <section class="section contact-section" id="contact">
+    <div class="container">
+      <p class="section-eyebrow">צור קשר</p>
+      <h2 id="contactTitle"></h2>
+      <p class="lead" id="contactDescription"></p>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <p id="footerText"></p>
+    </div>
+  </footer>
+
+  <script>
+    'use strict';
+
+    const STORAGE_KEY = 'teamProductCatalogData';
+
+    /* ---------- Default seed data ---------- */
+    function defaultData() {
+      const now = new Date().toISOString();
+      const m1 = 'm-seed-1', m2 = 'm-seed-2', m3 = 'm-seed-3';
+      return {
+        siteContent: {
+          siteName: 'הקטלוג שלנו',
+          heroHeadline: 'מוצרים שנבנו על ידי הצוות.',
+          heroSubheadline: 'אוסף הפרויקטים והמוצרים שאנחנו גאים בהם.',
+          primaryCtaText: 'גלו את המוצרים',
+          secondaryCtaText: 'דברו איתנו',
+          aboutTitle: 'מי אנחנו',
+          aboutDescription: 'צוות קטן ונלהב שבונה כלים ומוצרים דיגיטליים. כל מוצר בקטלוג נוצר, נתחזק ומגובה על ידי אחד מחברי הצוות.',
+          productsTitle: 'המוצרים שלנו',
+          contactTitle: 'בואו נדבר',
+          contactDescription: 'יש לכם שאלה או רעיון לשיתוף פעולה? נשמח לשמוע מכם.',
+          footerText: '© ' + new Date().getFullYear() + ' הקטלוג שלנו. כל הזכויות שמורות.'
+        },
+        teamMembers: [
+          { id: m1, name: 'דנה כהן', role: 'מובילת מוצר', bio: 'אחראית על אסטרטגיית המוצר וחווית המשתמש.', imageUrl: '', linkedinUrl: '', githubUrl: '', websiteUrl: '' },
+          { id: m2, name: 'יואב לוי', role: 'מהנדס תוכנה', bio: 'בונה מערכות צד-שרת ותשתיות.', imageUrl: '', linkedinUrl: '', githubUrl: '', websiteUrl: '' },
+          { id: m3, name: 'מאיה אברהם', role: 'מעצבת', bio: 'מעצבת ממשקים נקיים ונגישים.', imageUrl: '', linkedinUrl: '', githubUrl: '', websiteUrl: '' }
+        ],
+        products: [
+          { id: 'p-seed-1', name: 'לוח בקרה אנליטי', description: 'מערכת לניטור נתונים בזמן אמת עם תצוגות מותאמות אישית וייצוא דוחות.', link: 'https://example.com/analytics', ownerId: m1, createdAt: now, updatedAt: now },
+          { id: 'p-seed-2', name: 'מנוע התראות', description: 'שירות שליחת התראות חכמות במספר ערוצים עם תזמון מתקדם.', link: 'https://example.com/notify', ownerId: m2, createdAt: now, updatedAt: now },
+          { id: 'p-seed-3', name: 'ספריית רכיבים', description: 'מערכת עיצוב ורכיבי ממשק נגישים לשימוש חוזר בכל המוצרים.', link: 'https://example.com/ui', ownerId: m3, createdAt: now, updatedAt: now }
+        ]
+      };
+    }
+
+    /* ---------- Security helpers ---------- */
+    function isValidHttpUrl(value) {
+      if (typeof value !== 'string' || !value.trim()) return false;
+      let url;
+      try { url = new URL(value); } catch (e) { return false; }
+      return url.protocol === 'http:' || url.protocol === 'https:';
+    }
+
+    /* ---------- Data load ---------- */
+    function loadData() {
+      let data;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        data = raw ? JSON.parse(raw) : null;
+      } catch (e) { data = null; }
+      if (!data || typeof data !== 'object') data = defaultData();
+      data.siteContent = data.siteContent || {};
+      data.teamMembers = Array.isArray(data.teamMembers) ? data.teamMembers : [];
+      data.products = Array.isArray(data.products) ? data.products : [];
+      return data;
+    }
+
+    const appData = loadData();
+
+    /* ---------- State ---------- */
+    let activeOwnerId = null;   // null = all
+    let searchTerm = '';
+
+    /* ---------- Utils ---------- */
+    function memberById(id) {
+      return appData.teamMembers.find(m => m.id === id) || null;
+    }
+    function initials(name) {
+      return name.trim().split(/\s+/).slice(0, 2).map(w => w.charAt(0)).join('');
+    }
+    function productCountFor(memberId) {
+      return appData.products.filter(p => p.ownerId === memberId).length;
+    }
+
+    /* ---------- Render site content ---------- */
+    function renderContent() {
+      const c = appData.siteContent;
+      document.title = c.siteName || 'קטלוג מוצרים';
+      setText('navSiteName', c.siteName);
+      setText('heroHeadline', c.heroHeadline);
+      setText('heroSubheadline', c.heroSubheadline);
+      document.querySelector('#primaryCta .ctaText').textContent = c.primaryCtaText || '';
+      document.querySelector('#secondaryCta .ctaText').textContent = c.secondaryCtaText || '';
+      setText('aboutTitle', c.aboutTitle);
+      setText('aboutDescription', c.aboutDescription);
+      setText('productsTitle', c.productsTitle);
+      setText('contactTitle', c.contactTitle);
+      setText('contactDescription', c.contactDescription);
+      setText('footerText', c.footerText);
+    }
+    function setText(id, value) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = value || '';
+    }
+
+    /* ---------- Category Row ---------- */
+    function renderCategories() {
+      const row = document.getElementById('categoryRow');
+      row.textContent = '';
+      const all = makeCategoryBtn('הכל', null);
+      row.appendChild(all);
+      appData.teamMembers.forEach(m => {
+        row.appendChild(makeCategoryBtn(m.name, m.id));
+      });
+      updateCategoryActive();
+    }
+    function makeCategoryBtn(label, ownerId) {
+      const btn = document.createElement('button');
+      btn.className = 'category-btn';
+      btn.type = 'button';
+      btn.textContent = label;
+      btn.setAttribute('role', 'tab');
+      btn.dataset.owner = ownerId == null ? '' : ownerId;
+      btn.addEventListener('click', () => {
+        setOwnerFilter(ownerId);
+        document.getElementById('products').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      return btn;
+    }
+    function updateCategoryActive() {
+      document.querySelectorAll('.category-btn').forEach(btn => {
+        const isActive = (btn.dataset.owner || '') === (activeOwnerId || '');
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      });
+    }
+
+    /* ---------- Active filter pill ---------- */
+    function renderActiveFilter() {
+      const wrap = document.getElementById('activeFilter');
+      wrap.textContent = '';
+      if (!activeOwnerId) { wrap.classList.remove('show'); return; }
+      const member = memberById(activeOwnerId);
+      if (!member) { wrap.classList.remove('show'); return; }
+      wrap.classList.add('show');
+      const pill = document.createElement('span');
+      pill.className = 'filter-pill';
+      const text = document.createElement('span');
+      text.textContent = 'מסונן לפי: ' + member.name;
+      const clear = document.createElement('button');
+      clear.type = 'button';
+      clear.setAttribute('aria-label', 'הסר סינון');
+      clear.textContent = '×';
+      clear.addEventListener('click', () => setOwnerFilter(null));
+      pill.appendChild(text);
+      pill.appendChild(clear);
+      wrap.appendChild(pill);
+    }
+
+    /* ---------- Products grid ---------- */
+    function filteredProducts() {
+      const term = searchTerm.trim().toLowerCase();
+      return appData.products.filter(p => {
+        if (activeOwnerId && p.ownerId !== activeOwnerId) return false;
+        if (term) {
+          const hay = ((p.name || '') + ' ' + (p.description || '')).toLowerCase();
+          if (!hay.includes(term)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById('productsGrid');
+      const countEl = document.getElementById('resultCount');
+      grid.textContent = '';
+      const list = filteredProducts();
+
+      countEl.textContent = list.length === 1 ? 'תוצאה אחת' : list.length + ' תוצאות';
+
+      if (list.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-state';
+        empty.textContent = 'לא נמצאו מוצרים התואמים את החיפוש.';
+        grid.appendChild(empty);
+        return;
+      }
+
+      list.forEach((p, i) => {
+        grid.appendChild(makeTile(p, i));
+      });
+    }
+
+    function makeTile(product, index) {
+      const owner = memberById(product.ownerId);
+      const tile = document.createElement('article');
+      tile.className = 'tile';
+      tile.style.animationDelay = (index * 0.05) + 's';
+      tile.tabIndex = 0;
+      tile.setAttribute('role', 'link');
+      const validLink = isValidHttpUrl(product.link);
+      tile.setAttribute('aria-label', product.name + (validLink ? ' — פתח קישור' : ''));
+
+      const eyebrow = document.createElement('div');
+      eyebrow.className = 'tile-eyebrow';
+      const dot = document.createElement('span');
+      dot.className = 'dot';
+      const ownerName = document.createElement('span');
+      ownerName.textContent = owner ? owner.name : 'ללא בעלים';
+      eyebrow.appendChild(dot);
+      eyebrow.appendChild(ownerName);
+
+      const title = document.createElement('h3');
+      title.textContent = product.name;
+
+      const desc = document.createElement('p');
+      desc.className = 'tile-desc';
+      desc.textContent = product.description;
+
+      const link = document.createElement('span');
+      link.className = 'tile-link';
+      const linkText = document.createElement('span');
+      linkText.textContent = 'למד עוד';
+      const arrow = document.createElement('span');
+      arrow.className = 'arrow';
+      arrow.textContent = ' ‹';
+      link.appendChild(linkText);
+      link.appendChild(arrow);
+
+      tile.appendChild(eyebrow);
+      tile.appendChild(title);
+      tile.appendChild(desc);
+      tile.appendChild(link);
+
+      const open = () => {
+        if (validLink) window.open(product.link, '_blank', 'noopener,noreferrer');
+      };
+      tile.addEventListener('click', open);
+      tile.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+      });
+
+      return tile;
+    }
+
+    /* ---------- Team grid ---------- */
+    function renderTeam() {
+      const grid = document.getElementById('teamGrid');
+      grid.textContent = '';
+      if (appData.teamMembers.length === 0) {
+        const empty = document.createElement('p');
+        empty.className = 'lead';
+        empty.textContent = 'אין עדיין חברי צוות.';
+        grid.appendChild(empty);
+        return;
+      }
+      appData.teamMembers.forEach(m => grid.appendChild(makeMemberCard(m)));
+    }
+
+    function makeMemberCard(member) {
+      const card = document.createElement('div');
+      card.className = 'member-card';
+      card.tabIndex = 0;
+      card.setAttribute('role', 'button');
+      card.setAttribute('aria-pressed', activeOwnerId === member.id ? 'true' : 'false');
+      if (activeOwnerId === member.id) card.classList.add('active');
+
+      const avatar = document.createElement('div');
+      avatar.className = 'avatar';
+      if (isValidHttpUrl(member.imageUrl)) {
+        const img = document.createElement('img');
+        img.src = member.imageUrl;
+        img.alt = member.name;
+        img.loading = 'lazy';
+        avatar.appendChild(img);
+      } else {
+        avatar.textContent = initials(member.name);
+      }
+
+      const name = document.createElement('h3');
+      name.textContent = member.name;
+
+      const role = document.createElement('div');
+      role.className = 'member-role';
+      role.textContent = member.role;
+
+      card.appendChild(avatar);
+      card.appendChild(name);
+      card.appendChild(role);
+
+      if (member.bio) {
+        const bio = document.createElement('p');
+        bio.className = 'member-bio';
+        bio.textContent = member.bio;
+        card.appendChild(bio);
+      }
+
+      const count = document.createElement('div');
+      count.className = 'member-count';
+      const n = productCountFor(member.id);
+      count.textContent = n === 1 ? 'מוצר אחד' : n + ' מוצרים';
+      card.appendChild(count);
+
+      const socials = makeSocials(member);
+      if (socials) card.appendChild(socials);
+
+      const toggle = () => {
+        setOwnerFilter(activeOwnerId === member.id ? null : member.id);
+        document.getElementById('products').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+      card.addEventListener('click', e => {
+        if (e.target.closest('a')) return; // let social links work
+        toggle();
+      });
+      card.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+      });
+
+      return card;
+    }
+
+    function makeSocials(member) {
+      const links = [
+        { url: member.linkedinUrl, label: 'LinkedIn' },
+        { url: member.githubUrl, label: 'GitHub' },
+        { url: member.websiteUrl, label: 'אתר' }
+      ].filter(l => isValidHttpUrl(l.url));
+      if (links.length === 0) return null;
+      const wrap = document.createElement('div');
+      wrap.className = 'member-socials';
+      links.forEach(l => {
+        const a = document.createElement('a');
+        a.href = l.url;
+        a.textContent = l.label;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.setAttribute('aria-label', member.name + ' — ' + l.label);
+        wrap.appendChild(a);
+      });
+      return wrap;
+    }
+
+    /* ---------- Filter control ---------- */
+    function setOwnerFilter(ownerId) {
+      activeOwnerId = ownerId;
+      updateCategoryActive();
+      renderActiveFilter();
+      renderProducts();
+      // refresh team active states
+      document.querySelectorAll('.member-card').forEach(() => {});
+      renderTeam();
+    }
+
+    /* ---------- Search with debounce ---------- */
+    let searchTimer = null;
+    document.getElementById('searchInput').addEventListener('input', e => {
+      const val = e.target.value;
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        searchTerm = val;
+        renderProducts();
+      }, 180);
+    });
+
+    /* ---------- Init ---------- */
+    renderContent();
+    renderCategories();
+    renderActiveFilter();
+    renderProducts();
+    renderTeam();
+  </script>
+</body>
+</html>
