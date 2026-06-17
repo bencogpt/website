@@ -240,6 +240,61 @@
 
     :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 
+    /* Workflow banner */
+    .banner {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      background: #FFF7E6;
+      border: 1px solid #F0D58A;
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin: 20px 0 4px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .banner .icon { flex: 0 0 auto; font-size: 18px; line-height: 1.3; }
+    .banner b { color: var(--text-h); }
+
+    .steps {
+      counter-reset: step;
+      margin: 4px 0 18px;
+      padding: 0;
+      list-style: none;
+    }
+    .steps li {
+      position: relative;
+      padding: 4px 38px 4px 0;
+      margin-bottom: 8px;
+      font-size: 15px;
+      color: var(--text-h);
+    }
+    .steps li::before {
+      counter-increment: step;
+      content: counter(step);
+      position: absolute;
+      right: 0;
+      top: 2px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--blue);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .steps code, .banner code, .panel-head code {
+      background: rgba(0,0,0,.06);
+      border-radius: 6px;
+      padding: 1px 6px;
+      font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+      font-size: 13px;
+      direction: ltr;
+      display: inline-block;
+    }
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   </style>
 </head>
@@ -252,11 +307,15 @@
   </nav>
 
   <div class="container">
+    <div class="banner">
+      <span class="icon" aria-hidden="true">💡</span>
+      <span>השינויים שאתם עורכים כאן נשמרים כ<b>טיוטה בדפדפן הזה בלבד</b>. כדי שהם יופיעו לכל המבקרים באתר — עברו ללשונית <b>פרסום</b>, ייצאו את הקובץ <code>data.json</code>, והעלו אותו לתיקיית האתר בשרת.</span>
+    </div>
     <div class="tabs" role="tablist">
       <button class="tab active" data-tab="content" role="tab">תוכן האתר</button>
       <button class="tab" data-tab="team" role="tab">חברי צוות</button>
       <button class="tab" data-tab="products" role="tab">מוצרים</button>
-      <button class="tab" data-tab="export" role="tab">תצוגה / ייצוא</button>
+      <button class="tab" data-tab="export" role="tab">פרסום</button>
     </div>
 
     <!-- ===== Site content ===== -->
@@ -429,20 +488,31 @@
       <div id="productList"></div>
     </section>
 
-    <!-- ===== Export / Preview ===== -->
+    <!-- ===== Publish ===== -->
     <section class="panel" id="panel-export">
       <div class="panel-head">
-        <h2>תצוגה מקדימה / ייצוא</h2>
-        <p>ייצוא וייבוא של כל נתוני האתר בפורמט JSON.</p>
+        <h2>פרסום</h2>
+        <p>פרסום השינויים לכל המבקרים באתר באמצעות הקובץ המשותף <code>data.json</code>.</p>
       </div>
+
       <div class="card">
-        <div class="btn-row" style="margin-bottom:18px">
-          <button type="button" class="btn btn-primary" id="exportBtn">ייצוא JSON</button>
-          <button type="button" class="btn btn-secondary" id="importBtn">ייבוא JSON</button>
+        <div class="section-label">איך מפרסמים שינויים</div>
+        <ol class="steps">
+          <li>ערכו את התוכן, חברי הצוות והמוצרים בלשוניות הקודמות.</li>
+          <li>לחצו על <b>ייצוא data.json</b> למטה כדי להוריד את הקובץ.</li>
+          <li>העלו / החליפו את הקובץ <code>data.json</code> בתיקיית האתר בשרת ה-IIS (לצד <code>index.html</code>).</li>
+          <li>רעננו את האתר — כל המבקרים יראו כעת את הנתונים המעודכנים.</li>
+        </ol>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="exportBtn">ייצוא data.json</button>
+          <button type="button" class="btn btn-secondary" id="loadServerBtn">טעינת הקובץ מהשרת</button>
+          <button type="button" class="btn btn-secondary" id="importBtn">ייבוא מקובץ</button>
           <input type="file" id="importFile" accept="application/json,.json" style="display:none">
         </div>
-        <div class="json-view" id="jsonView"></div>
       </div>
+
+      <div class="section-label">תצוגה מקדימה של data.json</div>
+      <div class="json-view" id="jsonView"></div>
     </section>
   </div>
 
@@ -496,19 +566,12 @@
       return prefix + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
     }
 
-    /* ---------- Data layer ---------- */
-    function loadData() {
-      let data;
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        data = raw ? JSON.parse(raw) : null;
-      } catch (e) { data = null; }
-      if (!validStructure(data)) data = defaultData();
-      data.siteContent = data.siteContent || {};
-      data.teamMembers = Array.isArray(data.teamMembers) ? data.teamMembers : [];
-      data.products = Array.isArray(data.products) ? data.products : [];
-      return data;
-    }
+    /* ---------- Data layer ----------
+       The catalog is published as a shared data.json file on the server.
+       This admin edits a local DRAFT (localStorage) and exports data.json
+       for you to upload. It can also pull the live data.json from the
+       server to keep editing from the published state. */
+    const DATA_URL = 'data.json';
 
     function validStructure(d) {
       return d && typeof d === 'object'
@@ -517,12 +580,40 @@
         && Array.isArray(d.products);
     }
 
+    function normalize(data) {
+      if (!validStructure(data)) data = defaultData();
+      data.siteContent = data.siteContent || {};
+      data.teamMembers = Array.isArray(data.teamMembers) ? data.teamMembers : [];
+      data.products = Array.isArray(data.products) ? data.products : [];
+      return data;
+    }
+
+    function loadDraft() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const data = raw ? JSON.parse(raw) : null;
+        return validStructure(data) ? normalize(data) : null;
+      } catch (e) { return null; }
+    }
+
+    async function fetchServerData() {
+      try {
+        const res = await fetch(DATA_URL, { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (validStructure(data)) return normalize(data);
+        }
+      } catch (e) { /* ignore — file may not be deployed yet */ }
+      return null;
+    }
+
+    /* Saves the working DRAFT to this browser (not the live site). */
     function saveData() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
       refreshJsonView();
     }
 
-    let appData = loadData();
+    let appData = normalize(defaultData());
 
     /* ---------- Toast ---------- */
     let toastTimer = null;
@@ -918,12 +1009,25 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'team-product-catalog.json';
+      a.download = 'data.json';
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      toast('הקובץ יוצא בהצלחה', 'success');
+      toast('data.json הורד — העלו אותו לשרת לפרסום', 'success');
+    });
+
+    document.getElementById('loadServerBtn').addEventListener('click', async () => {
+      if (!confirm('לטעון את הנתונים מהשרת (data.json)? פעולה זו תחליף את הטיוטה הנוכחית.')) return;
+      const data = await fetchServerData();
+      if (!data) { toast('לא נמצא data.json בשרת', 'error'); return; }
+      appData = data;
+      saveData();
+      fillContentForm();
+      renderMembers();
+      renderOwnerOptions();
+      renderProducts();
+      toast('הנתונים נטענו מהשרת', 'success');
     });
 
     document.getElementById('importBtn').addEventListener('click', () => {
@@ -964,12 +1068,20 @@
       reader.readAsText(file);
     });
 
-    /* ---------- Init ---------- */
-    fillContentForm();
-    renderMembers();
-    renderOwnerOptions();
-    renderProducts();
-    refreshJsonView();
+    /* ---------- Init ----------
+       Prefer a local draft (in-progress edits on this browser). If none,
+       pull the published data.json from the server. Otherwise defaults. */
+    async function init() {
+      const draft = loadDraft();
+      appData = draft || (await fetchServerData()) || normalize(defaultData());
+      saveData();
+      fillContentForm();
+      renderMembers();
+      renderOwnerOptions();
+      renderProducts();
+      refreshJsonView();
+    }
+    init();
   </script>
 </body>
 </html>

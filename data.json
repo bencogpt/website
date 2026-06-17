@@ -1,0 +1,25 @@
+{
+  "siteContent": {
+    "siteName": "הקטלוג שלנו",
+    "heroHeadline": "הקטלוג.",
+    "heroSubheadline": "הדרך הטובה ביותר לגלות את המוצרים שהצוות שלנו בנה.",
+    "primaryCtaText": "גלו את המוצרים",
+    "secondaryCtaText": "דברו איתנו",
+    "aboutTitle": "מי אנחנו",
+    "aboutDescription": "צוות קטן ונלהב שבונה כלים ומוצרים דיגיטליים. כל מוצר בקטלוג נוצר, מתוחזק ומגובה על ידי אחד מחברי הצוות.",
+    "productsTitle": "המוצרים שלנו",
+    "contactTitle": "בואו נדבר",
+    "contactDescription": "יש לכם שאלה או רעיון לשיתוף פעולה? נשמח לשמוע מכם.",
+    "footerText": "© 2026 הקטלוג שלנו. כל הזכויות שמורות."
+  },
+  "teamMembers": [
+    { "id": "m-seed-1", "name": "דנה כהן", "role": "מובילת מוצר", "bio": "אחראית על אסטרטגיית המוצר וחווית המשתמש.", "imageUrl": "https://i.pravatar.cc/200?img=47", "linkedinUrl": "", "githubUrl": "", "websiteUrl": "" },
+    { "id": "m-seed-2", "name": "יואב לוי", "role": "מהנדס תוכנה", "bio": "בונה מערכות צד-שרת ותשתיות.", "imageUrl": "https://i.pravatar.cc/200?img=12", "linkedinUrl": "", "githubUrl": "", "websiteUrl": "" },
+    { "id": "m-seed-3", "name": "מאיה אברהם", "role": "מעצבת", "bio": "מעצבת ממשקים נקיים ונגישים.", "imageUrl": "https://i.pravatar.cc/200?img=32", "linkedinUrl": "", "githubUrl": "", "websiteUrl": "" }
+  ],
+  "products": [
+    { "id": "p-seed-1", "name": "לוח בקרה אנליטי", "description": "מערכת לניטור נתונים בזמן אמת עם תצוגות מותאמות אישית וייצוא דוחות.", "link": "https://example.com/analytics", "imageUrl": "https://picsum.photos/seed/analytics/640/480", "ownerId": "m-seed-1", "createdAt": "2026-06-01T09:00:00.000Z", "updatedAt": "2026-06-01T09:00:00.000Z" },
+    { "id": "p-seed-2", "name": "מנוע התראות", "description": "שירות שליחת התראות חכמות במספר ערוצים עם תזמון מתקדם.", "link": "https://example.com/notify", "imageUrl": "https://picsum.photos/seed/notify/640/480", "ownerId": "m-seed-2", "createdAt": "2026-06-01T09:00:00.000Z", "updatedAt": "2026-06-01T09:00:00.000Z" },
+    { "id": "p-seed-3", "name": "ספריית רכיבים", "description": "מערכת עיצוב ורכיבי ממשק נגישים לשימוש חוזר בכל המוצרים.", "link": "https://example.com/ui", "imageUrl": "https://picsum.photos/seed/components/640/480", "ownerId": "m-seed-3", "createdAt": "2026-06-01T09:00:00.000Z", "updatedAt": "2026-06-01T09:00:00.000Z" }
+  ]
+}

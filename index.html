@@ -414,8 +414,6 @@
   <script>
     'use strict';
 
-    const STORAGE_KEY = 'teamProductCatalogData';
-
     /* ---------- Default seed data ---------- */
     function defaultData() {
       const now = new Date().toISOString();
@@ -455,13 +453,13 @@
       return url.protocol === 'http:' || url.protocol === 'https:';
     }
 
-    /* ---------- Data load ---------- */
-    function loadData() {
-      let data;
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        data = raw ? JSON.parse(raw) : null;
-      } catch (e) { data = null; }
+    /* ---------- Data load ----------
+       Reads the shared catalog from data.json on the server, so every
+       visitor sees the same content. Falls back to built-in defaults if
+       the file isn't deployed yet (or when opened directly via file://). */
+    const DATA_URL = 'data.json';
+
+    function normalize(data) {
       if (!data || typeof data !== 'object') data = defaultData();
       data.siteContent = data.siteContent || {};
       data.teamMembers = Array.isArray(data.teamMembers) ? data.teamMembers : [];
@@ -469,7 +467,15 @@
       return data;
     }
 
-    const appData = loadData();
+    async function loadData() {
+      try {
+        const res = await fetch(DATA_URL, { cache: 'no-store' });
+        if (res.ok) return normalize(await res.json());
+      } catch (e) { /* ignore — fall back to defaults */ }
+      return normalize(defaultData());
+    }
+
+    let appData = normalize(defaultData());
 
     /* ---------- State ---------- */
     let activeOwnerId = null;
@@ -751,11 +757,15 @@
     });
 
     /* ---------- Init ---------- */
-    renderContent();
-    renderQuicklinks();
-    renderActiveFilter();
-    renderProducts();
-    renderTeam();
+    async function init() {
+      appData = await loadData();
+      renderContent();
+      renderQuicklinks();
+      renderActiveFilter();
+      renderProducts();
+      renderTeam();
+    }
+    init();
   </script>
 </body>
 </html>
