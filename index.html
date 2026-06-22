@@ -57,6 +57,7 @@
     }
     .nav-logo { display: flex; align-items: center; color: var(--text-h); }
     .nav-logo svg { width: 15px; height: 18px; display: block; }
+    .nav-logo img { height: 26px; width: auto; max-width: 180px; display: block; object-fit: contain; }
     .nav-links { display: flex; gap: 30px; font-size: 12px; color: var(--text-h); }
     .nav-links a { opacity: .82; transition: opacity .2s; }
     .nav-links a:hover { opacity: 1; }
@@ -329,7 +330,7 @@
   <!-- Global Nav -->
   <nav class="nav">
     <div class="nav-inner">
-      <a class="nav-logo" href="#top" aria-label="בית">
+      <a class="nav-logo" id="navLogo" href="#top" aria-label="בית">
         <svg viewBox="0 0 14 17" aria-hidden="true">
           <path fill="currentColor" d="M11.6 9.02c-.02-1.8 1.47-2.66 1.54-2.7-.84-1.23-2.15-1.4-2.62-1.42-1.12-.11-2.18.66-2.74.66-.56 0-1.44-.64-2.36-.62-1.22.02-2.34.71-2.97 1.8-1.26 2.19-.32 5.43.91 7.2.6.87 1.32 1.85 2.26 1.81.9-.04 1.25-.59 2.34-.59 1.09 0 1.4.59 2.36.57.97-.02 1.59-.89 2.19-1.76.69-1.01.97-1.98.99-2.03-.02-.01-1.9-.73-1.92-2.9zM9.84 3.72c.5-.6.83-1.45.74-2.29-.72.03-1.58.48-2.09 1.08-.46.53-.86 1.38-.75 2.2.8.06 1.61-.4 2.1-.99z"/>
         </svg>
@@ -423,6 +424,7 @@
       return {
         siteContent: {
           siteName: 'הקטלוג שלנו',
+          logoUrl: '',
           heroHeadline: 'הקטלוג.',
           heroSubheadline: 'הדרך הטובה ביותר לגלות את המוצרים שהצוות שלנו בנה.',
           primaryCtaText: 'גלו את המוצרים',
@@ -526,6 +528,14 @@
     function renderContent() {
       const c = appData.siteContent;
       document.title = c.siteName || 'קטלוג מוצרים';
+      if (isValidHttpUrl(c.logoUrl)) {
+        const logo = document.getElementById('navLogo');
+        logo.textContent = '';
+        const img = document.createElement('img');
+        img.src = c.logoUrl;
+        img.alt = c.siteName || 'לוגו';
+        logo.appendChild(img);
+      }
       setText('navSiteName', c.siteName);
       setText('heroHeadline', c.heroHeadline);
       setText('heroSubheadline', c.heroSubheadline);

@@ -329,6 +329,10 @@
           <label>שם האתר</label>
           <input type="text" name="siteName" maxlength="80">
         </div>
+        <div class="field">
+          <label>לוגו URL <span class="hint">(אופציונלי, http/https — מחליף את הלוגו בראש הדף; אם ריק יוצג לוגו ברירת המחדל)</span></label>
+          <input type="url" name="logoUrl" placeholder="https://example.com/logo.png">
+        </div>
         <div class="grid-2">
           <div class="field">
             <label>כותרת ראשית (Hero)</label>
@@ -530,6 +534,7 @@
       return {
         siteContent: {
           siteName: 'הקטלוג שלנו',
+          logoUrl: '',
           heroHeadline: 'מוצרים שנבנו על ידי הצוות.',
           heroSubheadline: 'אוסף הפרויקטים והמוצרים שאנחנו גאים בהם.',
           primaryCtaText: 'גלו את המוצרים',
@@ -663,7 +668,12 @@
     }
     contentForm.addEventListener('submit', e => {
       e.preventDefault();
-      const fields = ['siteName', 'heroHeadline', 'heroSubheadline', 'primaryCtaText',
+      const logoUrl = contentForm.elements.logoUrl.value.trim();
+      if (logoUrl && !isValidHttpUrl(logoUrl)) {
+        toast('כתובת הלוגו חייבת להיות http/https תקינה', 'error');
+        return;
+      }
+      const fields = ['siteName', 'logoUrl', 'heroHeadline', 'heroSubheadline', 'primaryCtaText',
         'secondaryCtaText', 'aboutTitle', 'aboutDescription', 'productsTitle',
         'contactTitle', 'contactDescription', 'footerText'];
       fields.forEach(f => {
