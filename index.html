@@ -161,6 +161,8 @@
       margin-top: 12px;
       max-width: 680px;
     }
+    .lead a { color: var(--blue); }
+    .lead a:hover { text-decoration: underline; }
 
     /* ---------- Search ---------- */
     .toolbar {
@@ -453,6 +455,39 @@
       return url.protocol === 'http:' || url.protocol === 'https:';
     }
 
+    /* Links allowed inside description text: web, email, phone. */
+    function isAllowedLinkUrl(value) {
+      if (typeof value !== 'string' || !value.trim()) return false;
+      let url;
+      try { url = new URL(value); } catch (e) { return false; }
+      return ['http:', 'https:', 'mailto:', 'tel:'].includes(url.protocol);
+    }
+
+    /* Renders text that may contain [label](url) links into a safe element.
+       Never uses innerHTML — only text nodes and validated anchors, so a
+       javascript: or otherwise unsafe URL falls back to literal text. */
+    function renderRichText(el, text) {
+      el.textContent = '';
+      text = text || '';
+      const re = /\[([^\]]+)\]\(([^()\s]+)\)/g;
+      let last = 0, m;
+      while ((m = re.exec(text)) !== null) {
+        if (m.index > last) el.appendChild(document.createTextNode(text.slice(last, m.index)));
+        const label = m[1], rawUrl = m[2];
+        if (isAllowedLinkUrl(rawUrl)) {
+          const a = document.createElement('a');
+          a.href = rawUrl;
+          a.textContent = label;
+          if (/^https?:/i.test(rawUrl)) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+          el.appendChild(a);
+        } else {
+          el.appendChild(document.createTextNode(m[0]));
+        }
+        last = re.lastIndex;
+      }
+      if (last < text.length) el.appendChild(document.createTextNode(text.slice(last)));
+    }
+
     /* ---------- Data load ----------
        Reads the shared catalog from data.json on the server, so every
        visitor sees the same content. Falls back to built-in defaults if
@@ -497,10 +532,10 @@
       document.querySelector('#primaryCta .ctaText').textContent = c.primaryCtaText || '';
       document.querySelector('#secondaryCta .ctaText').textContent = c.secondaryCtaText || '';
       setText('aboutTitle', c.aboutTitle);
-      setText('aboutDescription', c.aboutDescription);
+      renderRichText(document.getElementById('aboutDescription'), c.aboutDescription);
       setText('productsTitle', c.productsTitle);
       setText('contactTitle', c.contactTitle);
-      setText('contactDescription', c.contactDescription);
+      renderRichText(document.getElementById('contactDescription'), c.contactDescription);
       setText('footerText', c.footerText);
     }
 
